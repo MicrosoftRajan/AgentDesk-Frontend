@@ -1,0 +1,15 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "nativewind/theme";
+
+/*
+ * AgentDesk Design System v1.0. Every token comes from
+ * packages/design-tokens/tokens.json → tokens.css (run `npm run tokens` after editing the JSON).
+ * Never add raw colors, fonts, or radii here.
+ *
+ * Fonts: use `font-inter*`, not `font-sans` — nativewind/theme points `--font-sans` at the
+ * system font on iOS and Android. Pair radii with `native:corner-squircle`.
+ */
+@import "../packages/design-tokens/tokens.css";
