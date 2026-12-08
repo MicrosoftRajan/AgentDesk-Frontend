@@ -1,56 +1,82 @@
-# Welcome to your Expo app 👋
+# AgentDesk app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+One Expo app for the clinic. It runs on iOS, Android, and the web. The Express API in `backend/` owns login and clinic data. This app does not connect to Supabase.
 
-## Get started
+The UI/UX is approved and frozen as **Frontend v1.0**, with four workspaces: Patient, Admin, Receptionist and Doctor. See [`docs/08-frontend-v1.md`](../docs/08-frontend-v1.md) for the freeze rules, which screens use the real API, which are demo-only, and which checks are still outstanding.
 
-1. Install dependencies
+## Requirements
 
-   ```bash
-   npm install
-   ```
+- Node.js, with dependencies installed from the repository root (`npm install`). This package is the `frontend` workspace.
+- The API from `backend/`, if you want a server to talk to. The app starts without it.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Configure
 
 ```bash
-npm run reset-project
+cp .env.example .env
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+`EXPO_PUBLIC_API_URL` defaults to `http://localhost:3000`, which is the API port. Leave `.env` untracked. Do not put the database password, the JWT secret, or the Resend key in this app.
 
-### Other setup steps
+## Run
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Start the API first, in `backend/`:
 
-## Learn more
+```bash
+npm run dev
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Then, from `frontend/`:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm start
+```
 
-## Join the community
+From the repository root, `npm run dev:frontend` does the same thing.
 
-Join our community of developers creating universal apps.
+| Command | Opens |
+|---|---|
+| `npm start` | Expo dev server. Press `i`, `a`, or `w` from that terminal. |
+| `npm run ios` | iOS simulator |
+| `npm run android` | Android emulator |
+| `npm run web` | Browser at `http://localhost:8081` |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+The API allows browser calls from `http://localhost:8081` and `http://127.0.0.1:8081`. A web tab on another origin is blocked by CORS.
+
+The app scheme is `agentdesk`, set in `app.json`. Email links from the API use `agentdesk://` when `FRONTEND_URL` is unset on the server.
+
+## Screens
+
+| Route | What you see |
+|---|---|
+| `/` | Onboarding. Continues to sign-in. |
+| `/sign-in`, `/sign-up`, `/reset-password` | Account screens. Sign-in calls the API and stores the session. Public sign-up creates patients only. |
+| `/patient/...` | Patient workspace: overview, find doctors, book, reschedule and cancel visits, notifications, profile. |
+| `/staff/admin/...` | Admin workspace: dashboard, appointments, patients, doctors, staff accounts. |
+| `/staff/receptionist/...` | Receptionist workspace: dashboard, appointments, patients, doctors. |
+| `/staff/doctor/...` | Doctor workspace: overview, own visits, patients with Ask AI summary, schedule, profile. |
+| `/design-system` | Colors, type, icons, and components. Development builds only. A production build redirects to `/`. |
+
+After sign-in, the user's role (from the server) opens their workspace; any other workspace redirects them back. The server still checks the token and role on every request.
+
+Demo mode (`__DEV__` and `EXPO_PUBLIC_DEMO_DATA=1`) adds labelled sample data and these demo-only screens: Admin Approvals, Receptionist Requests, the staff Ask AI panel (scripted, not Cohere) and Doctor Notifications. The full list is in `docs/08-frontend-v1.md`.
+
+## Layout
+
+```
+src/app/                  routes (Expo Router): patient/, staff/{admin,receptionist,doctor}/
+src/features/auth/        sign-in, sign-up, password reset
+src/features/onboarding/  first screens
+src/features/patients/    patient workspace, shell, demo fixtures
+src/features/appointments/ doctor search, free times, booking, visit details
+src/features/staff/       admin, receptionist and doctor workspaces, demo store, Ask AI preview
+src/features/design-system/
+src/shared/components/ui/ buttons, fields, text and other shared components
+src/shared/api/           calls to the Express API
+src/shared/auth/          session, roles, route guards
+src/shared/live/          live updates over WebSocket
+src/shared/theme/         colors and motion
+```
+
+Routes stay thin. A screen in `src/features/` owns the UI. Shared pieces live in `src/shared/`.
+
+Patient records, appointments, and typed commands stay on the server. Only the login session, the theme preference and the onboarding-completed flag are stored on the device.

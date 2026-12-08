@@ -1,5 +1,23 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Project rules
+
+The project policy is the root [`../AGENTS.md`](../AGENTS.md). It covers how to work (one plan at a time in `prompts/`), booking, Cohere, privacy, the "Never" list, and asking before adding a library. Follow it. This file adds only frontend-specific guidance. If anything here conflicts with the root `AGENTS.md`, the root file wins: stop and ask.
+
+## Frontend UI/UX v1.0 is frozen
+
+**Frontend UI/UX v1.0 is frozen.** The Patient, Admin, Receptionist and Doctor workspaces are approved. Do not redesign existing screens, modify design tokens, change the established design language, introduce new UI libraries or replace existing components without a genuine technical reason.
+
+- Preserve the existing design tokens.
+- Preserve typography, colors and spacing.
+- Preserve responsive layouts and navigation.
+- Preserve role-based routing and authorization guards.
+- Keep demo functionality separate from production functionality.
+- Never describe demo-only features as backend-integrated.
+- New features must follow the approved design system.
+
+Reference: [`docs/08-frontend-v1.md`](../docs/08-frontend-v1.md).
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
@@ -22,6 +40,10 @@ npx expo install --fix      # fix incompatible package versions
 ```
 
 Run lint and typecheck before declaring any task done.
+
+> **AgentDesk notes:**
+> - `npx expo lint` can't run yet because ESLint isn't installed, and installing it needs approval. Until then, run `npx tsc --noEmit` and `npm test`, and say in the report that lint was skipped.
+> - Use `npx expo install` to add a package only after the root rule "ask before you add a library" has been followed.
 
 ## Navigation & Routing
 

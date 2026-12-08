@@ -1,0 +1,168 @@
+/* GENERATED from tokens.json by scripts/build-css.mjs. Do not edit by hand. */
+
+/* Colors are static so every variable exists at runtime (useThemeColor reads them by name). */
+@theme static {
+  --color-*: initial;
+  --color-canvas: #ffffff;
+  --color-canvas-subtle: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f5f5f7;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-text-tertiary: #86868b;
+  --color-border: #d2d2d7;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-pressed: #0066cc;
+  --color-accent-soft: #eaf3ff;
+  --color-on-accent: #ffffff;
+  --color-success: #248a3d;
+  --color-success-soft: #e9f6ec;
+  --color-warning: #b86e00;
+  --color-warning-soft: #fff5e5;
+  --color-danger: #d70015;
+  --color-danger-soft: #ffecee;
+  --color-info: #5856d6;
+  --color-info-soft: #efeffc;
+  --color-overlay: #00000066;
+  --color-brand-ink: #070b12;
+  --color-brand-glow: #4d8dff;
+  --color-brand-on-ink: #ffffff;
+  --color-glass-bg: #05070d;
+  --color-glass-glow-cool: #2f6bff;
+  --color-glass-glow-warm: #5856d6;
+  --color-glass-fill: #ffffff0f;
+  --color-glass-fill-strong: #ffffff1a;
+  --color-glass-border: #ffffff1f;
+  --color-glass-text: #ffffff;
+  --color-glass-muted: #ffffffa3;
+  --color-glass-danger: #ff6961;
+  --color-hero-from: #8fbfff;
+  --color-hero-mid: #f5f7fb;
+  --color-hero-to: #a9a8f2;
+  --color-on-hero: #1d1d1f;
+  --color-onboard-top: #6eb4f8;
+  --color-onboard-mid: #3d7ae6;
+  --color-onboard-bottom: #17398c;
+  --color-onboard-ink: #10192e;
+  --color-onboard-chip: #10244fb3;
+  --color-onboard-line: #ffffff59;
+  --color-onboard-light-canvas: #ffffff;
+  --color-onboard-light-canvas-subtle: #f7f8fa;
+  --color-onboard-light-ink: #1d1d1f;
+  --color-onboard-light-muted: #6e6e73;
+  --color-onboard-light-tertiary: #86868b;
+  --color-onboard-light-line: #e5e5ea;
+  --color-onboard-light-field: #ffffff;
+  --color-onboard-light-field-border: #d2d2d7;
+  --color-onboard-light-chip: #f2f2f5;
+  --color-onboard-light-accent: #0071e3;
+  --color-onboard-light-on-accent: #ffffff;
+  --color-onboard-light-danger: #d70015;
+  --color-onboard-light-dot: #d2d2d7;
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+}
+
+@theme {
+  --font-inter: "Inter-Regular";
+  --font-inter-medium: "Inter-Medium";
+  --font-inter-semibold: "Inter-SemiBold";
+  --font-inter-bold: "Inter-Bold";
+
+  --spacing: 4px;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 26px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 38px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 44px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 56px;
+  --text-display: 48px;
+  --text-display--line-height: 56px;
+  --text-display--letter-spacing: -0.5px;
+  --text-h1: 36px;
+  --text-h1--line-height: 44px;
+  --text-h1--letter-spacing: -0.4px;
+  --text-h2: 30px;
+  --text-h2--line-height: 38px;
+  --text-h2--letter-spacing: -0.3px;
+  --text-h3: 24px;
+  --text-h3--line-height: 32px;
+  --text-h3--letter-spacing: -0.2px;
+  --text-h4: 20px;
+  --text-h4--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-button: 16px;
+  --text-button--line-height: 20px;
+
+  --radius-*: initial;
+  --radius-none: 0px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-overlay: 0 12px 40px rgba(0, 0, 0, 0.16);
+
+  --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Dark values. Native follows this through react-native-css's colorScheme. */
+@layer theme {
+  :root {
+    @media (prefers-color-scheme: dark) {
+      --color-canvas: #000000;
+      --color-canvas-subtle: #1c1c1e;
+      --color-surface: #1c1c1e;
+      --color-surface-secondary: #2c2c2e;
+      --color-text: #f5f5f7;
+      --color-text-secondary: #a1a1a6;
+      --color-text-tertiary: #7c7c80;
+      --color-border: #38383a;
+      --color-accent: #0a84ff;
+      --color-accent-hover: #409cff;
+      --color-accent-pressed: #006edb;
+      --color-accent-soft: #102a45;
+      --color-on-accent: #ffffff;
+      --color-success: #30d158;
+      --color-success-soft: #0e2e17;
+      --color-warning: #ffd60a;
+      --color-warning-soft: #332b00;
+      --color-danger: #ff453a;
+      --color-danger-soft: #3a1311;
+      --color-info: #5e5ce6;
+      --color-info-soft: #1e1d45;
+      --color-overlay: #000000a3;
+    }
+  }
+}

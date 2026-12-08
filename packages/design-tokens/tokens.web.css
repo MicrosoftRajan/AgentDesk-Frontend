@@ -1,0 +1,65 @@
+/* GENERATED from tokens.json by scripts/build-css.mjs. Do not edit by hand. */
+/* Web only, loaded by ThemeProvider.web.tsx. Unlayered, so it wins over the theme layer. */
+
+:root {
+  --font-inter: "Inter-Regular", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-inter-medium: "Inter-Medium", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-inter-semibold: "Inter-SemiBold", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-inter-bold: "Inter-Bold", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #ffffff;
+  --color-canvas-subtle: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-secondary: #f5f5f7;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #6e6e73;
+  --color-text-tertiary: #86868b;
+  --color-border: #d2d2d7;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-accent-pressed: #0066cc;
+  --color-accent-soft: #eaf3ff;
+  --color-on-accent: #ffffff;
+  --color-success: #248a3d;
+  --color-success-soft: #e9f6ec;
+  --color-warning: #b86e00;
+  --color-warning-soft: #fff5e5;
+  --color-danger: #d70015;
+  --color-danger-soft: #ffecee;
+  --color-info: #5856d6;
+  --color-info-soft: #efeffc;
+  --color-overlay: #00000066;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #000000;
+  --color-canvas-subtle: #1c1c1e;
+  --color-surface: #1c1c1e;
+  --color-surface-secondary: #2c2c2e;
+  --color-text: #f5f5f7;
+  --color-text-secondary: #a1a1a6;
+  --color-text-tertiary: #7c7c80;
+  --color-border: #38383a;
+  --color-accent: #0a84ff;
+  --color-accent-hover: #409cff;
+  --color-accent-pressed: #006edb;
+  --color-accent-soft: #102a45;
+  --color-on-accent: #ffffff;
+  --color-success: #30d158;
+  --color-success-soft: #0e2e17;
+  --color-warning: #ffd60a;
+  --color-warning-soft: #332b00;
+  --color-danger: #ff453a;
+  --color-danger-soft: #3a1311;
+  --color-info: #5e5ce6;
+  --color-info-soft: #1e1d45;
+  --color-overlay: #000000a3;
+}
+
+:root:not([data-theme]) {
+  color-scheme: light dark;
+}

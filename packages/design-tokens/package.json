@@ -1,0 +1,19 @@
+{
+  "name": "@agentdesk/design-tokens",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentDesk design tokens: one JSON source, generated Tailwind v4 / NativeWind CSS, typed TS helpers.",
+  "main": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./theme": "./theme.ts",
+    "./tokens.json": "./tokens.json",
+    "./tokens.css": "./tokens.css",
+    "./tokens.web.css": "./tokens.web.css"
+  },
+  "scripts": {
+    "build": "node scripts/build-css.mjs"
+  }
+}

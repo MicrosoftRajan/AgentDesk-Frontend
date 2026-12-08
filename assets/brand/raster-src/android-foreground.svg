@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <g transform="translate(24 24) scale(0.62) translate(-24 -24.4)"><path d="M9 13.4 Q18 13.4 22.4 9.7 Q24 8.4 25.6 9.7 Q30 13.4 39 13.4 L39 18.3 Q30.4 19.2 25.8 16.3 L25.8 12.34 L22.2 12.34 L22.2 16.3 Q17.6 19.2 9 18.3 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M9.3 21.9 L16.6 22.4 C17.6 27.4 19.6 31 22.2 33.4 L22.2 40.4 C15.8 37 10.4 30.4 9.3 21.9 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" stroke-linejoin="round"/>
+  <path d="M25.8 19.9 Q30.4 22.8 38.7 21.9 C37.6 30.4 32.2 37 25.8 40.4 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" stroke-linejoin="round"/>
+  <circle cx="24" cy="18.1" r="1.08" fill="#38BDF8"/></g>
+</svg>
