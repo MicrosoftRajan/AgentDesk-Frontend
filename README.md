@@ -1,13 +1,18 @@
 # AgentDesk app
 
-One Expo app for the clinic. It runs on iOS, Android, and the web. The Express API in `backend/` owns login and clinic data. This app does not connect to Supabase.
+One Expo app for the AgentDesk clinic. It runs on iOS, Android, and the web. The Express API in `backend/` owns login and clinic data. This app never connects to Supabase and holds no server secrets.
 
-The UI/UX is approved and frozen as **Frontend v1.0**, with four workspaces: Patient, Admin, Receptionist and Doctor. See [`docs/08-frontend-v1.md`](../docs/08-frontend-v1.md) for the freeze rules, which screens use the real API, which are demo-only, and which checks are still outstanding.
+The user's role, as the server reports it, decides which workspace opens: Patient, Admin, Receptionist, or Doctor. The UI/UX is approved and frozen as **Frontend v1.0**. Do not redesign screens or change design tokens. [`docs/08-frontend-v1.md`](../docs/08-frontend-v1.md) has the freeze rules, which screens call the real API, which are demo-only, and which checks are still outstanding.
+
+This file is how to run and check the app.
 
 ## Requirements
 
-- Node.js, with dependencies installed from the repository root (`npm install`). This package is the `frontend` workspace.
-- The API from `backend/`, if you want a server to talk to. The app starts without it.
+- Node.js 24 or newer, the same as the API. Tests use the built-in `node --test` runner on `.ts` files.
+- The API from `backend/`, running, if you want to sign in. The app starts without it and shows its sign-in screen.
+- For native runs: Xcode with an iOS simulator, or Android Studio with an emulator. The web needs only a browser.
+
+Install dependencies from the repository root (`npm install`). This package is the `frontend` workspace. The design tokens are the local package `@agentdesk/design-tokens` in `packages/design-tokens/`.
 
 ## Configure
 
@@ -15,7 +20,14 @@ The UI/UX is approved and frozen as **Frontend v1.0**, with four workspaces: Pat
 cp .env.example .env
 ```
 
-`EXPO_PUBLIC_API_URL` defaults to `http://localhost:3000`, which is the API port. Leave `.env` untracked. Do not put the database password, the JWT secret, or the Resend key in this app.
+Never commit `.env`. Anything named `EXPO_PUBLIC_*` is built into the app bundle, so never put the database password, the JWT secret, the Resend key, the Cohere key, or the Supabase service-role key here.
+
+| Variable | Purpose |
+|---|---|
+| `EXPO_PUBLIC_API_URL` | Base URL of the API. Defaults to `http://localhost:3000`. On a phone or emulator, use an address that device can reach, not `localhost`. |
+| `EXPO_PUBLIC_DEMO_DATA` | Set to `1` to turn on demo mode in a development build. Leave it out otherwise. See [Demo mode](#demo-mode). |
+
+Restart `npm start` after changing `.env`. Expo reads it only at start.
 
 ## Run
 
@@ -25,7 +37,7 @@ Start the API first, in `backend/`:
 npm run dev
 ```
 
-Then, from `frontend/`:
+Wait for `API listening on port 3000`. Then, from `frontend/`:
 
 ```bash
 npm start
@@ -35,48 +47,127 @@ From the repository root, `npm run dev:frontend` does the same thing.
 
 | Command | Opens |
 |---|---|
-| `npm start` | Expo dev server. Press `i`, `a`, or `w` from that terminal. |
+| `npm start` | Expo dev server. Press `i`, `a`, or `w` in that terminal. |
 | `npm run ios` | iOS simulator |
 | `npm run android` | Android emulator |
 | `npm run web` | Browser at `http://localhost:8081` |
 
-The API allows browser calls from `http://localhost:8081` and `http://127.0.0.1:8081`. A web tab on another origin is blocked by CORS.
+The API allows browser calls only from `http://localhost:8081` and `http://127.0.0.1:8081`, plus any origins in `EXTRA_WEB_ORIGINS` on the server (plan 64). A web tab on any other origin or port is blocked by CORS.
 
-The app scheme is `agentdesk`, set in `app.json`. Email links from the API use `agentdesk://` when `FRONTEND_URL` is unset on the server.
+### Run the web app with Docker
+
+From the repository root (plan 63). This runs the exported **web** build on port 8081. iOS and Android still use `npm start` and Expo Go. Port 8081 is shared, so stop `npm start` first.
+
+Mac browser only:
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://localhost:8081`.
+
+From a phone browser on the same Wi-Fi (plan 64), replace `192.168.1.7` with the Mac's IP (`ipconfig getifaddr en0`):
+
+1. In `backend/.env`: `EXTRA_WEB_ORIGINS=http://192.168.1.7:8081`
+2. Build with that API address:
+
+   ```bash
+   WEB_API_URL=http://192.168.1.7:3000 docker compose up -d --build
+   ```
+
+3. On the phone, open `http://192.168.1.7:8081`.
+
+`EXPO_PUBLIC_API_URL` is baked in when the image is built: Docker does not read `frontend/.env`. Rebuild after changing the IP or any frontend code. This is plain HTTP on the home network, for testing only.
+
+The app scheme is `agentdesk`, set in `app.json`. Email links from the API open `agentdesk://...` when `FRONTEND_URL` is unset on the server.
+
+## Check it
+
+With the API running and `npm run web` open:
+
+1. `/` shows onboarding. Finish it and the sign-in screen opens. On the next visit onboarding is skipped.
+2. Sign up from `/sign-up`. The new account opens the patient workspace.
+3. Sign out, then sign in again with the same email and password. The same workspace opens.
+4. Open a different workspace by hand, for example `/staff/admin`, while signed in as a patient. The app sends you back to your own workspace. The server still checks the token and role on every request.
+5. Book a visit from **Find Doctors**, then open **Appointments**. The visit is there. With a second session open as that doctor, the visit appears there without a reload.
+
+Test staff accounts belong in the separate staging Supabase project only, never the real-data database.
 
 ## Screens
 
 | Route | What you see |
 |---|---|
-| `/` | Onboarding. Continues to sign-in. |
-| `/sign-in`, `/sign-up`, `/reset-password` | Account screens. Sign-in calls the API and stores the session. Public sign-up creates patients only. |
-| `/patient/...` | Patient workspace: overview, find doctors, book, reschedule and cancel visits, notifications, profile. |
-| `/staff/admin/...` | Admin workspace: dashboard, appointments, patients, doctors, staff accounts. |
-| `/staff/receptionist/...` | Receptionist workspace: dashboard, appointments, patients, doctors. |
-| `/staff/doctor/...` | Doctor workspace: overview, own visits, patients with Ask AI summary, schedule, profile. |
+| `/` | Onboarding, then sign-in |
+| `/sign-in`, `/sign-up`, `/reset-password` | Account screens. Sign-in calls the API and stores the session. |
+| `/home` | Sends a signed-in user to their workspace, and anyone else to sign-in |
+| `/patient/...` | Patient workspace: overview, profile setup, find doctors and favourites, book, reschedule and cancel visits, notifications, prescriptions, medical records, profile |
+| `/staff/admin/...` | Admin workspace: dashboard, appointments, patients, doctors, staff accounts, visit changes, approvals |
+| `/staff/receptionist/...` | Receptionist workspace: dashboard, appointments, patients, doctors, requests |
+| `/staff/doctor/...` | Doctor workspace: overview, own visits, own patients with the Ask AI summary, schedule, change requests, profile, notifications |
 | `/design-system` | Colors, type, icons, and components. Development builds only. A production build redirects to `/`. |
 
-After sign-in, the user's role (from the server) opens their workspace; any other workspace redirects them back. The server still checks the token and role on every request.
+Patient **Payments** and the patient **AgentDesk AI** assistant are not built. They show a "Coming soon" screen and change nothing.
 
-Demo mode (`__DEV__` and `EXPO_PUBLIC_DEMO_DATA=1`) adds labelled sample data and these demo-only screens: Admin Approvals, Receptionist Requests, the staff Ask AI panel (scripted, not Cohere) and Doctor Notifications. The full list is in `docs/08-frontend-v1.md`.
+## Demo mode
+
+Demo mode is on only when both are true: the build is a development build (`__DEV__`), and `EXPO_PUBLIC_DEMO_DATA=1`. A production build never shows demo data.
+
+In demo mode, clearly labelled sample doctors, free times, and visits appear, and staff screens add sample patients, approval requests, AI replies, and notifications. These screens exist only in demo mode:
+
+- Admin **Approvals**
+- Receptionist **Requests**
+- The staff **Ask AI** panel. It is a scripted engine in `src/features/staff/assistant/`, not Cohere.
+- Doctor **Notifications**
+
+Sample data lives in memory only. It is never sent to the server and never stored on the device. Approving a sample request changes only sample visits, never a real appointment.
+
+## What stays on the device
+
+Only these three keys. No patient records, appointments, or typed commands.
+
+| Key | Holds | Stored in |
+|---|---|---|
+| `agentdesk.session` | Access and refresh token | Keychain / Keystore (`expo-secure-store`) on iOS and Android, `localStorage` on the web |
+| `agentdesk.theme` | `light`, `dark`, or `system`. On the web, `system` removes the key. | AsyncStorage, or `localStorage` on the web |
+| `agentdesk.onboarded` | `1` once onboarding is finished | AsyncStorage, or `localStorage` on the web |
+
+## Live updates
+
+After sign-in the app opens one WebSocket to the API. Events carry IDs only, never names or phone numbers, for example `appointment.changed` or `slots.changed`. A screen that hears one refetches through the REST API, so the server's role checks still decide what it may show. A burst of events turns into one refetch. The protocol is in `src/shared/live/protocol.ts`, and its close codes must match `backend/src/modules/live/live.server.ts`.
+
+## Tests
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+```
+
+Tests run with `node --test` against pure logic in `test/`: navigation, role routing, forms, calendars, the live protocol, demo fixtures, and design tokens. They do not need the API or a device. Signing in on a real screen is the check that the app and the API agree.
+
+After editing `packages/design-tokens/tokens.json`, run `npm run tokens` to rebuild the CSS files. Tokens are frozen for v1.0. Ask before changing them.
 
 ## Layout
 
 ```
-src/app/                  routes (Expo Router): patient/, staff/{admin,receptionist,doctor}/
-src/features/auth/        sign-in, sign-up, password reset
-src/features/onboarding/  first screens
-src/features/patients/    patient workspace, shell, demo fixtures
-src/features/appointments/ doctor search, free times, booking, visit details
-src/features/staff/       admin, receptionist and doctor workspaces, demo store, Ask AI preview
-src/features/design-system/
-src/shared/components/ui/ buttons, fields, text and other shared components
-src/shared/api/           calls to the Express API
-src/shared/auth/          session, roles, route guards
-src/shared/live/          live updates over WebSocket
-src/shared/theme/         colors and motion
+src/app/                    routes (Expo Router): patient/, staff/{admin,receptionist,doctor}/
+src/features/auth/          sign-in, sign-up, password reset
+src/features/onboarding/    first screens
+src/features/launch/        launch screen
+src/features/patients/      patient workspace, shell, demo fixtures
+src/features/appointments/  free times, booking, visit details
+src/features/doctors/       doctor directory and profiles
+src/features/notifications/ notification lists
+src/features/ai/            doctor Ask AI summary
+src/features/staff/         admin, receptionist and doctor workspaces, demo store, Ask AI preview
+src/features/design-system/ the /design-system page
+src/shared/api/             calls to the Express API
+src/shared/auth/            session, roles, route guards
+src/shared/live/            live updates over WebSocket
+src/shared/components/ui/   buttons, fields, text and other shared components
+src/shared/theme/           colors, theme preference, motion
+packages/design-tokens/     colors, type and spacing tokens
+test/                       node:test files
 ```
 
-Routes stay thin. A screen in `src/features/` owns the UI. Shared pieces live in `src/shared/`.
-
-Patient records, appointments, and typed commands stay on the server. Only the login session, the theme preference and the onboarding-completed flag are stored on the device.
+Routes stay thin. A screen in `src/features/` owns the UI. Pieces used by more than one feature live in `src/shared/`.
