@@ -52,7 +52,32 @@ From the repository root, `npm run dev:frontend` does the same thing.
 | `npm run android` | Android emulator |
 | `npm run web` | Browser at `http://localhost:8081` |
 
-The API allows browser calls only from `http://localhost:8081` and `http://127.0.0.1:8081`. A web tab on any other origin or port is blocked by CORS.
+The API allows browser calls only from `http://localhost:8081` and `http://127.0.0.1:8081`, plus any origins in `EXTRA_WEB_ORIGINS` on the server (plan 64). A web tab on any other origin or port is blocked by CORS.
+
+### Run the web app with Docker
+
+From the repository root (plan 63). This runs the exported **web** build on port 8081. iOS and Android still use `npm start` and Expo Go. Port 8081 is shared, so stop `npm start` first.
+
+Mac browser only:
+
+```bash
+docker compose up -d --build
+```
+
+Open `http://localhost:8081`.
+
+From a phone browser on the same Wi-Fi (plan 64), replace `192.168.1.7` with the Mac's IP (`ipconfig getifaddr en0`):
+
+1. In `backend/.env`: `EXTRA_WEB_ORIGINS=http://192.168.1.7:8081`
+2. Build with that API address:
+
+   ```bash
+   WEB_API_URL=http://192.168.1.7:3000 docker compose up -d --build
+   ```
+
+3. On the phone, open `http://192.168.1.7:8081`.
+
+`EXPO_PUBLIC_API_URL` is baked in when the image is built: Docker does not read `frontend/.env`. Rebuild after changing the IP or any frontend code. This is plain HTTP on the home network, for testing only.
 
 The app scheme is `agentdesk`, set in `app.json`. Email links from the API open `agentdesk://...` when `FRONTEND_URL` is unset on the server.
 
