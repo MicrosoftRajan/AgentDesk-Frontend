@@ -10,7 +10,7 @@ export type RecordMime = (typeof RECORD_MIME_TYPES)[number];
 
 export type RecordType = "blood_test" | "imaging" | "outside_prescription" | "discharge_summary" | "other";
 
-export const RECORD_TYPE_OPTIONS: ReadonlyArray<{ label: string; value: RecordType }> = [
+export const RECORD_TYPE_OPTIONS: readonly { label: string; value: RecordType }[] = [
   { label: "Blood test", value: "blood_test" },
   { label: "Scan / imaging", value: "imaging" },
   { label: "Prescription from elsewhere", value: "outside_prescription" },

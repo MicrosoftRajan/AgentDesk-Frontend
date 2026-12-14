@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Button, Card, Text, useToast } from "@/shared/components/ui";
+import { Button, Card, keyboardScroll, Text, useToast } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
 
 import { PatientDetailsForm } from "../../../patients/components/profile/PatientDetailsForm";
@@ -42,6 +42,7 @@ export function RegisterPatientScreen({ role }: { role: FrontDeskRole }) {
   return (
     <ScrollView
       className="flex-1"
+      {...keyboardScroll}
       contentContainerClassName={cn("mx-auto w-full max-w-[760px] gap-6 pb-safe", phoneLayout ? "p-4" : "p-8")}
       keyboardShouldPersistTaps="handled"
     >

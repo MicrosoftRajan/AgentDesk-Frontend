@@ -1,8 +1,9 @@
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { Icon, Text } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
+import { openTab } from "@/shared/lib/navigate";
 
 import { activeNavItem, patientTabs } from "../../nav";
 
@@ -25,7 +26,7 @@ export function PatientBottomNavigation() {
             accessibilityRole="tab"
             accessibilityLabel={item.tab}
             accessibilityState={{ selected }}
-            onPress={() => router.push(item.href)}
+            onPress={() => openTab(item.href)}
             className="min-h-14 flex-1 items-center justify-center gap-0.5 pt-1.5 active:opacity-70"
           >
             {isAI ? (
@@ -39,7 +40,7 @@ export function PatientBottomNavigation() {
               </View>
             ) : (
               <View className="size-9 items-center justify-center">
-                <Icon name={item.icon} size="lg" tone={selected ? "accent" : "secondary"} />
+                <Icon name={item.icon} size="lg" tone={selected ? "accent" : "secondary"} faded={!selected} />
               </View>
             )}
             <Text

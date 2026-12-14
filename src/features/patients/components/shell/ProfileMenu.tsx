@@ -15,7 +15,7 @@ import { themeOptions } from "@/shared/components/shell/ThemeSelector";
 export function ProfileMenu({ user, size = "sm", trigger = "avatar" }: { user: AuthUser; size?: "sm" | "md"; trigger?: ProfileTriggerKind }) {
   const { signOut } = useAuth();
   const theme = useTheme();
-  const anchor = useAnchor();
+  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchor();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const go = (href: "/patient/profile" | "/patient/settings") => {
@@ -26,17 +26,17 @@ export function ProfileMenu({ user, size = "sm", trigger = "avatar" }: { user: A
   return (
     <>
       <Pressable
-        ref={anchor.ref}
+        ref={anchorRef}
         accessibilityRole="button"
         accessibilityLabel="Profile menu"
         accessibilityState={{ expanded: open }}
-        onPress={() => anchor.measure(() => setOpen(true))}
+        onPress={() => measureAnchor(() => setOpen(true))}
         hitSlop={4}
         className={profileTriggerClass(trigger, theme.resolved !== "dark")}
       >
         <ProfileTriggerContent user={user} kind={trigger} light={theme.resolved !== "dark"} size={size} />
       </Pressable>
-      <Popover visible={open} onClose={close} anchor={anchor.rect} label="Profile menu" width={264}>
+      <Popover visible={open} onClose={close} anchor={anchorRect} label="Profile menu" width={264}>
         <View className="gap-0.5 px-4 pb-2 pt-1.5">
           <Text variant="label" numberOfLines={1}>
             {user.fullName}

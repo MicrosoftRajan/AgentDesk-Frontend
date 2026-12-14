@@ -44,6 +44,7 @@ export function LaunchScreen({ ready, onDone }: LaunchScreenProps) {
   // The server renders this screen too, but has no window size. Server and first client render
   // share a fixed size; the real one follows on mount, while everything is still at opacity 0.
   const [mounted, setMounted] = useState(false);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- plan 77 Q1: switch to the real size only after mount, so server and first client render match.
   useEffect(() => setMounted(true), []);
   const size = mounted ? launchMarkSize(width, height) : LAUNCH_SSR_MARK;
   const halo = size * 2.6;

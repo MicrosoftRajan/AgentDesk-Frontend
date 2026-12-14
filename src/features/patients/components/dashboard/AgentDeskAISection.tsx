@@ -10,13 +10,15 @@ export const suggestedPrompts = [
 
 export type AgentDeskAISectionProps = {
   onOpen: (prompt?: string) => void;
+  /** Plan 70g: the live patient assistant is open (app switch and server agree). Hides "Coming soon". */
+  live?: boolean;
 };
 
 /**
- * Entry point to AgentDesk AI. The assistant is not built yet (plan 27), so this section says so
- * plainly: it opens the assistant screen and never shows replies or claims an action happened.
+ * Entry point to AgentDesk AI. It opens the assistant screen and never shows replies or claims an
+ * action happened. Until the live assistant is open (plan 70g) it says plainly that it's coming soon.
  */
-export function AgentDeskAISection({ onOpen }: AgentDeskAISectionProps) {
+export function AgentDeskAISection({ onOpen, live = false }: AgentDeskAISectionProps) {
   return (
     <View className="gap-5 rounded-2xl border border-border bg-surface p-6 native:corner-squircle">
       <View className="flex-row items-center justify-between gap-3">
@@ -28,7 +30,7 @@ export function AgentDeskAISection({ onOpen }: AgentDeskAISectionProps) {
             AgentDesk AI
           </Text>
         </View>
-        <Badge label="Coming soon" tone="accent" />
+        {live ? null : <Badge label="Coming soon" tone="accent" />}
       </View>
 
       <View className="gap-2">

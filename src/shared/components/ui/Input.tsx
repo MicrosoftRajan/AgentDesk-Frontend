@@ -5,6 +5,7 @@ import { useThemeColor } from "@/shared/hooks/useThemeColor";
 import type { IconName } from "@/shared/icons/paths";
 import { cn } from "@/shared/lib/cn";
 
+import { EyeAnimation } from "./EyeAnimation";
 import { Icon } from "./Icon";
 import { Text } from "./Text";
 
@@ -165,7 +166,8 @@ export function Input({
             onPress={() => setHidden((h) => !h)}
             className="active:opacity-60"
           >
-            <Icon name={hidden ? "eye-off" : "eye"} tone={t.icon} />
+            {/* Plan 67: reset password (the glass frame) plays the animated eye once when shown. */}
+            {!hidden && tone === "glass" ? <EyeAnimation /> : <Icon name={hidden ? "eye-off" : "eye"} tone={t.icon} />}
           </Pressable>
         ) : null}
       </View>

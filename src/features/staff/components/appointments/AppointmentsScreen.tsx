@@ -2,8 +2,10 @@ import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Button, Card, Chip, Select, Text } from "@/shared/components/ui";
+import { Button, Card, Chip, keyboardScroll, Select, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
+import { updateFilters } from "@/shared/lib/navigate";
 
 import { BREAKPOINTS, layoutFor } from "../../../patients/lib/layout";
 import { formatDay } from "../../../patients/lib/clinic-time";
@@ -32,6 +34,7 @@ const ALL = "all";
 
 /** Appointment list for admins and receptionists (plan 35b). Filters live in the URL, so they survive opening a visit. */
 export function AppointmentsScreen({ role }: { role: FrontDeskRole }) {
+  const pull = usePullToRefresh();
   const params = useLocalSearchParams();
   const filters = parseFilters(params);
   const { width } = useWindowDimensions();
@@ -47,7 +50,7 @@ export function AppointmentsScreen({ role }: { role: FrontDeskRole }) {
       .filter((e): e is [string, string] => e[1] !== undefined)
       .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
       .join("&");
-    router.replace(`/staff/${role}/appointments${qs ? `?${qs}` : ""}` as Href);
+    updateFilters(`/staff/${role}/appointments${qs ? `?${qs}` : ""}` as Href);
   };
 
   const doctorOptions = useMemo(
@@ -59,7 +62,7 @@ export function AppointmentsScreen({ role }: { role: FrontDeskRole }) {
   );
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="Appointments"
         description="Every visit in the clinic, in India time."
@@ -144,7 +147,7 @@ export function AppointmentsScreen({ role }: { role: FrontDeskRole }) {
         <SectionBody
           section={list}
           isEmpty={(d) => d.appointments.length === 0}
-          empty={{ icon: "calendar", title: "No appointments match", description: "Try another date range or clear a filter." }}
+          empty={{ icon: "appointment", title: "No appointments match", description: "Try another date range or clear a filter." }}
           skeleton={<AppointmentRowsSkeleton wide={wide} rows={6} />}
         >
           {(d) => (
@@ -200,10 +203,17 @@ function PatientFilter({ patientId, onChange }: { patientId: string | null; onCh
   const [known, setKnown] = useState<PickedPatient | null>(null);
   const [lookupFailed, setLookupFailed] = useState(false);
 
+  // Plan 77: a new lookup starts without the old failure, cleared while rendering (not in the effect).
+  const lookupKey = `${patientId ?? ""}|${known?.id ?? ""}`;
+  const [prevLookupKey, setPrevLookupKey] = useState(lookupKey);
+  if (lookupKey !== prevLookupKey) {
+    setPrevLookupKey(lookupKey);
+    if (patientId && known?.id !== patientId) setLookupFailed(false);
+  }
+
   useEffect(() => {
     if (!patientId || known?.id === patientId) return;
     let current = true;
-    setLookupFailed(false);
     getPatientName(patientId)
       .then((p) => current && setKnown(p))
       .catch(() => current && setLookupFailed(true));

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { Button, Checkbox, Chip, Modal, Text, Textarea, useToast } from "@/shared/components/ui";
@@ -34,13 +34,17 @@ export function CantAttendDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!visible) return;
-    setKind("replace_doctor");
-    setReason("");
-    setEmergency(false);
-    setError(null);
-  }, [visible]);
+  // Each opening starts fresh. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) {
+      setKind("replace_doctor");
+      setReason("");
+      setEmergency(false);
+      setError(null);
+    }
+  }
 
   const trimmed = reason.trim();
   const close = () => {
@@ -80,7 +84,7 @@ export function CantAttendDialog({
       <View className="gap-4">
         <View className="gap-2">
           <Text variant="label" tone="secondary">
-            You'd prefer
+            You&apos;d prefer
           </Text>
           <View className="flex-row flex-wrap gap-2">
             {KINDS.map((k) => (

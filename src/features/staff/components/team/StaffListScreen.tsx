@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
 import { ROLE_LABELS } from "@/shared/auth/roles";
-import { Avatar, Badge, Button, Chip, Icon, Input, Text } from "@/shared/components/ui";
+import { Avatar, Badge, Button, Chip, Icon, Input, keyboardScroll, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { BREAKPOINTS, layoutFor } from "../../../patients/lib/layout";
@@ -36,6 +37,7 @@ function useDebounced<T>(value: T, ms = 300): T {
  * runs on the server (name or email). The search text stays in memory only, never in the URL.
  */
 export function StaffListScreen() {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const phone = layoutFor(width).nav === "tabs";
   const wide = width >= BREAKPOINTS.desktop;
@@ -47,7 +49,7 @@ export function StaffListScreen() {
   const totalPages = list.status === "ready" ? Math.max(1, Math.ceil(list.data.total / list.data.pageSize)) : 1;
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="Staff"
         description="Admins, receptionists and doctors. New people get an email to set their own password."

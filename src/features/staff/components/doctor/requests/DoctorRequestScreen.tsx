@@ -74,7 +74,7 @@ export function DoctorRequestScreen({ id }: { id: string }) {
           </View>
         </View>
         <View className="gap-3 rounded-lg bg-canvas-subtle p-4 native:corner-squircle">
-          <InfoLine icon="calendar" label="Visit" value={visit} />
+          <InfoLine icon="appointment" label="Visit" value={visit} />
           <InfoLine icon="doctor" label="You'd prefer" value={KIND_LABEL[r.kind]} />
           <InfoLine icon="chat" label="Your reason (admins only)" value={r.reason} />
         </View>

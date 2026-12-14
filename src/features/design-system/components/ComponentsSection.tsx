@@ -27,9 +27,13 @@ function ChangingAvatar({ name, size }: { name: string; size?: "sm" | "md" | "lg
   const [src, setSrc] = useState<string | undefined>();
 
   useEffect(() => {
-    setSrc(randomAvatarUrl());
+    // Plan 77: the first random photo comes right after mount (never in the server render), from a timer callback.
+    const first = setTimeout(() => setSrc(randomAvatarUrl()), 0);
     const timer = setInterval(() => setSrc(randomAvatarUrl()), 4000);
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
   }, []);
 
   return <Avatar name={name} size={size} src={src} />;

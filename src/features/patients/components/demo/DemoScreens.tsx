@@ -19,7 +19,7 @@ const NOTIFICATION_ICON: Record<DemoNotification["category"], IconName> = {
 
 export function DemoNotificationsScreen({ items }: { items: DemoNotification[] }) {
   return (
-    <DemoListScreen title="Notifications" icon="bell" emptyTitle="No notifications" count={items.length}>
+    <DemoListScreen title="Notifications" icon="bell-empty" emptyTitle="No notifications" count={items.length}>
       {items.map((n) => (
         <Card key={n.id} tone="outline" className="flex-row gap-3">
           <View className="size-10 items-center justify-center rounded-full bg-surface-secondary">

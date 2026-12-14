@@ -14,6 +14,7 @@ export * from "./AiLogo";
 export * from "./Icon";
 export * from "./IconButton";
 export * from "./Input";
+export * from "./KeyboardArea";
 export * from "./Logo";
 export * from "./Modal";
 export * from "./MotionWatermark";

@@ -4,6 +4,7 @@ import { Platform, ScrollView, View } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
 import { Badge, Button, EmptyState, Modal, Text, useToast } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { RecordListSkeleton } from "../skeletons/PatientSkeletons";
 
 import { SectionError } from "../dashboard/SectionError";
@@ -19,6 +20,7 @@ delete what you uploaded.
 Nothing is stored on the device. Same frame as the Notifications and Prescriptions screens. */
 
 export function RecordsScreen() {
+  const pull = usePullToRefresh();
   const list = useMyRecords();
   const toast = useToast();
   const today = clinicNow(new Date()).date;
@@ -57,7 +59,7 @@ export function RecordsScreen() {
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
       <View className="flex-row items-center justify-between gap-4">
         <Text variant="h3" accessibilityRole="header">
           Medical Records

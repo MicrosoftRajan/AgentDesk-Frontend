@@ -89,7 +89,7 @@ export function DoctorProfileScreen({ user }: { user: AuthUser }) {
       <SectionCard title="Security">
         <View className="gap-4 p-5">
           <Text variant="body-sm" tone="secondary">
-            Changing your password isn't available in the app yet. Ask the clinic admin if you need it reset.
+            Changing your password isn&apos;t available in the app yet. Ask the clinic admin if you need it reset.
           </Text>
           <View className="flex-row">
             <Button

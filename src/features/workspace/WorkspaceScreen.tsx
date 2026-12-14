@@ -5,10 +5,10 @@ import { router } from "expo-router";
 import { useAuth } from "@/shared/auth/AuthProvider";
 import { useRoleGuard } from "@/shared/auth/guard";
 import { ROLE_LABELS, type UserRole } from "@/shared/auth/roles";
+import { Avatar, Button, Screen, Text } from "@/shared/components/ui";
 
 /* Staff roles only: patients have their own workspace under app/patient (plan 27). */
 type StaffRole = Exclude<UserRole, "patient">;
-import { Avatar, Button, Screen, Text } from "@/shared/components/ui";
 
 /* One dashboard per staff role, in the shared Staff Workspace. These are placeholders until each workspace's features are built; they
 show no clinic data, which always comes from the server. */

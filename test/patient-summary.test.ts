@@ -74,7 +74,7 @@ describe("panel states (39e)", () => {
 
   it("the panel shows the notice, sources, coverage, Regenerate and Retry", () => {
     const src = read(PANEL);
-    for (const text of ["{notice}", "citationLabel", "coverageLine", "generatedAtLabel", 'title="Regenerate"', 'title="Try again"', "It doesn't diagnose or prescribe"]) {
+    for (const text of ["{notice}", "citationLabel", "coverageLine", "generatedAtLabel", 'title="Regenerate"', 'title="Try again"', "It doesn&apos;t diagnose or prescribe" /* plan 77: shows as "doesn't" */]) {
       assert.ok(src.includes(text), text);
     }
   });

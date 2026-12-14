@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { BottomSheet, Button, Chip, Icon, Text, Textarea } from "@/shared/components/ui";
@@ -43,11 +43,14 @@ export function ConfirmSlotSheet(props: ConfirmSlotSheetProps) {
   const [error, setError] = useState<{ message: string; needsProfile?: boolean } | null>(null);
   const [alternatives, setAlternatives] = useState<ApiSlotAlternative[]>([]);
 
-  useEffect(() => {
+  // Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevSlot, setPrevSlot] = useState(slot);
+  if (slot !== prevSlot) {
+    setPrevSlot(slot);
     setChosen(slot);
     setError(null);
     setAlternatives([]);
-  }, [slot]);
+  }
 
   const close = () => {
     if (busy) return;

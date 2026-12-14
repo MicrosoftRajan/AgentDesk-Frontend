@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { EmptyState, Icon, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { formatLongDate } from "../../../../patients/lib/clinic-time";
@@ -23,18 +24,19 @@ import { WeeklyHoursList } from "./WeeklyHoursList";
  * cut-off, all on the server. In development demo mode, a separate sample editor follows.
  */
 export function DoctorScheduleScreen() {
+  const pull = usePullToRefresh();
   const own = useDoctorSchedule();
   const now = useNow();
   const today = clinicDay(now).today;
   const phone = layoutFor(useWindowDimensions().width).nav === "tabs";
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader title="Schedule" description="Your weekly hours and free times, in India time." />
       <View className="flex-row items-start gap-3">
         <Icon name="info" tone="secondary" />
         <Text variant="body-sm" tone="secondary" className="flex-1">
-          Your hours and days off are set by the clinic and can't be changed here yet. Days off aren't listed separately: on a day
+          Your hours and days off are set by the clinic and can&apos;t be changed here yet. Days off aren&apos;t listed separately: on a day
           off, the calendar shows no free times.
         </Text>
       </View>
@@ -66,7 +68,7 @@ export function DoctorScheduleScreen() {
                 <SectionCard title="Weekly hours" subtitle="Repeats every week · India time" refreshing={own.refreshing}>
                   {schedule.days.length === 0 ? (
                     <Text variant="body-sm" tone="secondary" className="p-5">
-                      No weekly hours are set, so patients can't book you yet.
+                      No weekly hours are set, so patients can&apos;t book you yet.
                     </Text>
                   ) : (
                     <WeeklyHoursList days={schedule.days} />

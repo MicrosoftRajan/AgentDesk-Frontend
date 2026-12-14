@@ -19,7 +19,7 @@ demo mode, Notifications), which the phone tab bar leaves out. Plan 40: admins a
 export function StaffProfileMenu({ user, trigger = "avatar" }: { user: AuthUser; trigger?: ProfileTriggerKind }) {
   const { signOut } = useAuth();
   const theme = useTheme();
-  const anchor = useAnchor();
+  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchor();
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const close = () => setOpen(false);
@@ -27,17 +27,17 @@ export function StaffProfileMenu({ user, trigger = "avatar" }: { user: AuthUser;
   return (
     <>
       <Pressable
-        ref={anchor.ref}
+        ref={anchorRef}
         accessibilityRole="button"
         accessibilityLabel="Profile menu"
         accessibilityState={{ expanded: open }}
-        onPress={() => anchor.measure(() => setOpen(true))}
+        onPress={() => measureAnchor(() => setOpen(true))}
         hitSlop={4}
         className={profileTriggerClass(trigger, theme.resolved !== "dark")}
       >
         <ProfileTriggerContent user={user} kind={trigger} light={theme.resolved !== "dark"} />
       </Pressable>
-      <Popover visible={open} onClose={close} anchor={anchor.rect} label="Profile menu" width={264}>
+      <Popover visible={open} onClose={close} anchor={anchorRect} label="Profile menu" width={264}>
         <View className="gap-0.5 px-4 pb-2 pt-1.5">
           <Text variant="label" numberOfLines={1}>
             {user.fullName}

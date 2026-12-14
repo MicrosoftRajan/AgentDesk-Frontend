@@ -145,7 +145,7 @@ function Summary({ request: r, today }: { request: ChangeRequestDetail; today: s
       </View>
 
       <View className="gap-3 rounded-lg bg-canvas-subtle p-4 native:corner-squircle">
-        <InfoLine icon="calendar" label="Visit" value={visit} />
+        <InfoLine icon="appointment" label="Visit" value={visit} />
         <InfoLine icon="doctor" label="Doctor who can't attend" value={`${r.doctor.fullName} · ${r.doctor.specialization}`} />
         <InfoLine icon="calendar-sync" label="Doctor's preference" value={KIND_LABEL[r.kind]} />
         <InfoLine icon="chat" label="Reason (never shown to the patient)" value={r.reason} />

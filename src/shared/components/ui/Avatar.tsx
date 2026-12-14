@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Image } from "expo-image";
 
@@ -37,10 +37,12 @@ export function initials(name: string) {
 export function Avatar({ name, src, seed, size = "md", className }: AvatarProps) {
   const pixel = sizes[size];
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
+  // Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
     setFailed(false);
-  }, [src]);
+  }
 
   const showImage = Boolean(src) && !failed;
 

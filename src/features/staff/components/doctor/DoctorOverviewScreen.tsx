@@ -3,6 +3,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import type { AuthUser } from "@/shared/api/auth";
 import { Avatar, Badge, EmptyState, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { formatLongDate } from "../../../patients/lib/clinic-time";
@@ -29,6 +30,7 @@ removed the AI request cards: doctors have no approval queue).
 Rows and the next-appointment card open the doctor's read-only appointment screen (38c). */
 
 export function DoctorOverviewScreen({ user }: { user: AuthUser }) {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const layout = layoutFor(width);
   const phone = layout.nav === "tabs";
@@ -39,7 +41,7 @@ export function DoctorOverviewScreen({ user }: { user: AuthUser }) {
   const open = (id: string) => router.push(doctorPaths.appointment(id));
 
   const stats = [
-    <StatCard key="today" label="Today's appointments" icon="calendar" stat={statOf(today, (d) => d.total)} />,
+    <StatCard key="today" label="Today's appointments" icon="appointment" stat={statOf(today, (d) => d.total)} />,
     <StatCard key="completed" label="Completed today" icon="calendar-check" stat={statOf(today, completedToday)} />,
     <StatCard key="upcoming" label="Upcoming" icon="clock" hint="Scheduled, not started yet" stat={pendingStat(today, later, now)} />,
   ];
@@ -61,6 +63,7 @@ export function DoctorOverviewScreen({ user }: { user: AuthUser }) {
   return (
     <ScrollView
       className="flex-1"
+      refreshControl={pull}
       contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}
     >
       <DashboardGreeting name={user.fullName} now={now} roleLine={`${formatLongDate(day)} · ${time} clinic time · Doctor`} />
