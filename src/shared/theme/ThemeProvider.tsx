@@ -1,12 +1,15 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Appearance, useColorScheme } from "react-native";
 import { colorScheme } from "react-native-css";
 
 import {
+  colorValue,
   isThemePreference,
   resolveTheme,
   THEME_STORAGE_KEY,
+  type ThemeName,
   type ThemePreference,
 } from "@agentdesk/design-tokens";
 
@@ -25,6 +28,23 @@ function apply(preference: ThemePreference) {
   const system = Appearance.getColorScheme();
   colorScheme.set(resolveTheme(preference, system === "dark" ? "dark" : "light"));
 }
+
+/* The native navigator paints its own background behind screens, light grey unless told otherwise (plan 68). */
+function navigationTheme(theme: ThemeName) {
+  return {
+    ...(theme === "dark" ? DarkTheme : DefaultTheme),
+    colors: {
+      primary: colorValue("accent", theme),
+      background: colorValue("canvas", theme),
+      card: colorValue("surface", theme),
+      text: colorValue("text", theme),
+      border: colorValue("border", theme),
+      notification: colorValue("danger", theme),
+    },
+  };
+}
+
+const navigationThemes = { light: navigationTheme("light"), dark: navigationTheme("dark") };
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>("system");
@@ -71,5 +91,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     [preference, current, setPreference, ready],
   );
 
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+  return (
+    <ThemeContext.Provider value={value}>
+      <NavigationThemeProvider value={navigationThemes[value.resolved]}>{children}</NavigationThemeProvider>
+    </ThemeContext.Provider>
+  );
 }

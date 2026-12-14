@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Avatar, Badge, Icon, Input, Text } from "@/shared/components/ui";
+import { Avatar, Badge, Icon, Input, keyboardScroll, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { formatVisit } from "../../../../patients/lib/clinic-time";
@@ -29,13 +30,14 @@ import { SampleVisitsBanner } from "../appointments/SampleVisitsBanner";
  * read-only summary open. Sample rows (demo mode) open a labelled on-device sample summary instead.
  */
 export function DoctorPatientsScreen() {
+  const pull = usePullToRefresh();
   const directory = useDoctorPatientDirectory();
   const phone = layoutFor(useWindowDimensions().width).nav === "tabs";
   const [text, setText] = useState("");
   const today = clinicDay(new Date()).today;
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader title="Patients" description="People with a visit with you in the last 12 months, or one coming up." />
       <View className={phone ? "" : "max-w-[480px]"}>
         <Input

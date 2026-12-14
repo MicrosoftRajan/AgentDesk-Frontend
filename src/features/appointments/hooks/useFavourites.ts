@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 
+import { usePullTarget } from "@/shared/hooks/usePullToRefresh";
+import { useScreenReturn } from "@/shared/hooks/useScreenReturn";
 import { useLiveEvent } from "@/shared/live/LiveProvider";
 
 import { addFavouriteDoctor, listFavouriteDoctors, removeFavouriteDoctor } from "@/features/patients/api/favourites";
@@ -45,6 +47,9 @@ export function useFavouriteDoctors(onError: () => void): FavouriteDoctors {
   useEffect(load, [load]);
   useLiveEvent("favourites.changed", load);
   useLiveEvent("connected", load);
+  // Phones: catch up when the user comes back to this screen (plan 68).
+  useScreenReturn(load);
+  usePullTarget(load);
 
   const toggle = useCallback((doctorId: string) => {
     const current = stateRef.current;

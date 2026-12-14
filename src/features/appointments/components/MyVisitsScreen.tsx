@@ -8,6 +8,7 @@ import { SectionError } from "@/features/patients/components/dashboard/SectionEr
 import { DemoClinicBanner } from "@/features/patients/components/SampleDataBanner";
 import { VisitListSkeleton } from "@/features/patients/components/skeletons/PatientSkeletons";
 import { clinicNow, formatVisit } from "@/features/patients/lib/clinic-time";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 
 import type { AppointmentStatus, AppointmentView } from "../api/appointments";
 import { useMyVisits } from "../hooks/useAppointments";
@@ -28,12 +29,13 @@ const tabs: { label: string; value: VisitTab }[] = [
 ];
 
 export function MyVisitsScreen() {
+  const pull = usePullToRefresh();
   const [tab, setTab] = useState<VisitTab>("upcoming");
   const visits = useMyVisits(tab);
   const today = clinicNow(new Date()).date;
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
       <View className="flex-row items-center justify-between gap-4">
         <Text variant="h3" accessibilityRole="header">
           My visits
@@ -50,7 +52,7 @@ export function MyVisitsScreen() {
       ) : visits.items.length === 0 ? (
         <View className="rounded-xl border border-border native:corner-squircle">
           <EmptyState
-            icon={tab === "upcoming" ? "calendar" : "history"}
+            icon={tab === "upcoming" ? "appointment" : "history"}
             title={tab === "upcoming" ? "No upcoming visits" : "No past visits"}
             description={tab === "upcoming" ? "Book your next visit whenever you're ready." : "Visits you've had or cancelled will show here."}
             action={

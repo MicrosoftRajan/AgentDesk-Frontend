@@ -18,6 +18,8 @@ export const icons = {
   "heart-outline": "heart-outline",
   "chevron-double-right": "chevron-double-right",
   calendar: "calendar-blank-outline",
+  /* Plan 67: a visit, as opposed to a plain date. */
+  appointment: "calendar-blank-outline",
   clock: "clock-outline",
   history: "history",
   user: "account-outline",
@@ -27,6 +29,8 @@ export const icons = {
   mic: "microphone-outline",
   chat: "message-outline",
   bell: "bell-outline",
+  /* Plan 67: only for empty notification lists (the art has a "0" drawn on it). */
+  "bell-empty": "bell-outline",
   phone: "phone-outline",
   alert: "alert-outline",
   info: "information-outline",

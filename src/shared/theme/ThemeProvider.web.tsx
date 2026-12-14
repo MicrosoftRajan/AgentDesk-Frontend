@@ -37,6 +37,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- plan 77 Q1: read after mount on purpose, so the server HTML and the first client render match (+html.tsx paints the theme first).
     setPreferenceState(readStored());
     const query = matchMedia(DARK_QUERY);
     const sync = () => setSystem(query.matches ? "dark" : "light");

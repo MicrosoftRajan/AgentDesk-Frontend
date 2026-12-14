@@ -15,6 +15,8 @@ import {
   type FieldTone,
 } from "@/shared/components/ui";
 
+import { Group, Section } from "./Section";
+
 const choices = [
   { label: "Option one", value: "one" },
   { label: "Option two", value: "two" },
@@ -42,8 +44,6 @@ function DefaultFields() {
     </Card>
   );
 }
-
-import { Group, Section } from "./Section";
 
 function GlassPanel({ children }: { children: ReactNode }) {
   return <View className="gap-5 overflow-hidden rounded-2xl p-5 native:corner-squircle">{children}</View>;

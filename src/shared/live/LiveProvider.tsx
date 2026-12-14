@@ -14,6 +14,7 @@ import { AppState } from "react-native";
 
 import { refreshAccessToken, useAuth } from "@/shared/auth/AuthProvider";
 import { readSession } from "@/shared/auth/session";
+import { useScreenReturn } from "@/shared/hooks/useScreenReturn";
 import { backoffDelay, closeAction, parseEvent, type LiveEvent } from "@/shared/live/protocol";
 
 export type { LiveEvent } from "@/shared/live/protocol";
@@ -181,10 +182,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   return <LiveContext.Provider value={value}>{children}</LiveContext.Provider>;
 }
 
-/* Calls handler for each live event of this type. Use it to refetch, never to patch data in place. */
+/* Calls handler for each live event of this type. Use it to refetch, never to patch data in place.
+Phones (plan 68): a screen covered by another one ignores events; its data hook refetches on return. */
 export function useLiveEvent<T extends LiveEventType>(type: T, handler: (event: EventFor<T>) => void): void {
   const context = useContext(LiveContext);
   if (!context) throw new Error("useLiveEvent must be used within LiveProvider");
+  const away = useScreenReturn();
   const handlerRef = useRef(handler);
   useEffect(() => {
     handlerRef.current = handler;
@@ -193,8 +196,8 @@ export function useLiveEvent<T extends LiveEventType>(type: T, handler: (event: 
   useEffect(
     () =>
       context.subscribe((event) => {
-        if (event.type === type) handlerRef.current(event as EventFor<T>);
+        if (event.type === type && !away.current) handlerRef.current(event as EventFor<T>);
       }),
-    [context, type],
+    [context, type, away],
   );
 }

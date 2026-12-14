@@ -1,4 +1,4 @@
-import { router, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -7,6 +7,7 @@ import { SoonBadge } from "@/shared/components/shell/SoonBadge";
 import { Icon, Text } from "@/shared/components/ui";
 import { guardedNavigate } from "@/shared/lib/leave-guard";
 import { cn } from "@/shared/lib/cn";
+import { openTab } from "@/shared/lib/navigate";
 
 import { usePillTone } from "./pillTone";
 import type { NavItemModel } from "./types";
@@ -20,7 +21,7 @@ export type NavMoreMenuProps = {
 
 /** Plan 52: the destinations that don't fit the bar or navbar. Hidden when there are none. */
 export function NavMoreMenu({ items, activeKey, variant }: NavMoreMenuProps) {
-  const anchor = useAnchor();
+  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchor();
   const [open, setOpen] = useState(false);
   const pill = usePillTone();
   if (items.length === 0) return null;
@@ -30,18 +31,18 @@ export function NavMoreMenu({ items, activeKey, variant }: NavMoreMenuProps) {
   const close = () => setOpen(false);
   const go = (href: string) => {
     close();
-    guardedNavigate(() => router.push(href as Href));
+    guardedNavigate(() => openTab(href as Href));
   };
   const a11yLabel = waiting ? "More, items waiting" : "More";
 
   return (
     <>
       <Pressable
-        ref={anchor.ref}
+        ref={anchorRef}
         accessibilityRole="button"
         accessibilityLabel={a11yLabel}
         accessibilityState={{ expanded: open, selected: current }}
-        onPress={() => anchor.measure(() => setOpen(true))}
+        onPress={() => measureAnchor(() => setOpen(true))}
         className={
           variant === "bar"
             ? cn(
@@ -77,7 +78,7 @@ export function NavMoreMenu({ items, activeKey, variant }: NavMoreMenuProps) {
       <Popover
         visible={open}
         onClose={close}
-        anchor={anchor.rect}
+        anchor={anchorRect}
         label="More navigation"
         width={248}
         placement={variant === "bar" ? "above" : "below"}

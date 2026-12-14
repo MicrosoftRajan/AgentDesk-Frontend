@@ -125,6 +125,7 @@ describe("patient prescriptions: screens", () => {
     const src = code(DETAILS);
     assert.match(src, /\{showsPrescription\(a\.status\) && !\(__DEV__ && process\.env\.EXPO_PUBLIC_DEMO_DATA === "1"\) \? \(\s*<VisitPrescription appointmentId=\{a\.id\} today=\{today\} \/>\s*\) : null\}/);
     assert.match(src, /<SectionError error=\{prescription\.error\} onRetry=\{prescription\.reload\} \/>/);
-    assert.match(src, /Your doctor hasn't saved a prescription for this visit\./);
+    // Plan 77: JSX text writes the apostrophe as &apos; (lint); the page shows the same "'".
+    assert.match(src, /Your doctor hasn(?:'|&apos;)t saved a prescription for this visit\./);
   });
 });

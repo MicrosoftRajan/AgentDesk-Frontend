@@ -12,7 +12,7 @@ This file is how to run and check the app.
 - The API from `backend/`, running, if you want to sign in. The app starts without it and shows its sign-in screen.
 - For native runs: Xcode with an iOS simulator, or Android Studio with an emulator. The web needs only a browser.
 
-Install dependencies from the repository root (`npm install`). This package is the `frontend` workspace. The design tokens are the local package `@agentdesk/design-tokens` in `packages/design-tokens/`.
+Install dependencies in this folder (`npm install`). The frontend has its own `package-lock.json` (plan 76). The design tokens are the local workspace package `@agentdesk/design-tokens` in `packages/design-tokens/`.
 
 ## Configure
 
@@ -52,11 +52,13 @@ From the repository root, `npm run dev:frontend` does the same thing.
 | `npm run android` | Android emulator |
 | `npm run web` | Browser at `http://localhost:8081` |
 
-The API allows browser calls only from `http://localhost:8081` and `http://127.0.0.1:8081`, plus any origins in `EXTRA_WEB_ORIGINS` on the server (plan 64). A web tab on any other origin or port is blocked by CORS.
+The API allows browser calls only from the origins in `CORS_ALLOWED_ORIGINS` on the server (plan 75). Locally that is `http://localhost:8081` and `http://127.0.0.1:8081`. A web tab on any other origin or port is blocked by CORS. Native apps send no `Origin` and are not affected.
 
 ### Run the web app with Docker
 
 From the repository root (plan 63). This runs the exported **web** build on port 8081. iOS and Android still use `npm start` and Expo Go. Port 8081 is shared, so stop `npm start` first.
+
+The image builds from `frontend/` alone, with its own lockfile (plan 76). No backend file enters it, and `.dockerignore` is an allow-list. `docker compose up -d --build` also starts the backend. To build only the web image, run `docker build -t agentdesk-web ./frontend`.
 
 Mac browser only:
 
@@ -66,18 +68,26 @@ docker compose up -d --build
 
 Open `http://localhost:8081`.
 
-From a phone browser on the same Wi-Fi (plan 64), replace `192.168.1.7` with the Mac's IP (`ipconfig getifaddr en0`):
+From a phone browser on the same Wi-Fi (plan 64), replace `<mac-lan-ip>` with the Mac's IP (`ipconfig getifaddr en0`):
 
-1. In `backend/.env`: `EXTRA_WEB_ORIGINS=http://192.168.1.7:8081`
+1. In your local `backend/.env` only, add the phone's origin to the list: `CORS_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://<mac-lan-ip>:8081`
 2. Build with that API address:
 
    ```bash
-   WEB_API_URL=http://192.168.1.7:3000 docker compose up -d --build
+   WEB_API_URL=http://<mac-lan-ip>:3000 docker compose up -d --build
    ```
 
-3. On the phone, open `http://192.168.1.7:8081`.
+3. On the phone, open `http://<mac-lan-ip>:8081`.
 
 `EXPO_PUBLIC_API_URL` is baked in when the image is built: Docker does not read `frontend/.env`. Rebuild after changing the IP or any frontend code. This is plain HTTP on the home network, for testing only.
+
+The two AI assistants are off in the Docker web build unless you turn them on (plan 73):
+
+```bash
+WEB_AI_ASSISTANT=1 WEB_PATIENT_AI=1 docker compose up -d --build
+```
+
+`WEB_AI_ASSISTANT` turns on the staff Ask AI assistant and `WEB_PATIENT_AI` the patient assistant. Each can be set alone. The server still decides through `GET /ai/status`: the patient assistant also needs `AI_PATIENT_ASSISTANT=1` in `backend/.env`, and both need `COHERE_API_KEY` there.
 
 The app scheme is `agentdesk`, set in `app.json`. Email links from the API open `agentdesk://...` when `FRONTEND_URL` is unset on the server.
 

@@ -1,11 +1,16 @@
-import MaterialCommunityIcons from "react-native-vector-icons/MaterialCommunityIcons";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Image } from "expo-image";
+import { View } from "react-native";
 
 import { sizes as tokenSizes } from "@agentdesk/design-tokens";
 
 import { useThemeColor } from "@/shared/hooks/useThemeColor";
+import { art, darkArt } from "@/shared/icons/art";
+import { hasDarkArt, iconArt, type ArtChoice } from "@/shared/icons/art-model";
 import { icons, type IconName } from "@/shared/icons/paths";
-import type { ColorToken } from "@/shared/theme";
+import { useTheme, type ColorToken } from "@/shared/theme";
 
+import { aiLogoA11y } from "./ai-logo-shared";
 import { AiLogo } from "./AiLogo";
 import type { TextTone } from "./Text";
 
@@ -37,6 +42,8 @@ export type IconProps = {
   name: IconName;
   size?: keyof typeof sizes;
   tone?: TextTone;
+  /** Plan 67: an unselected tab. Full-colour art cannot change tone, so it fades; glyphs ignore this. */
+  faded?: boolean;
   accessibilityLabel?: string;
 };
 
@@ -51,7 +58,27 @@ export function Icon(props: IconProps) {
       <AiLogo size={size} variant={onAccentTones.has(tone) ? "onAccent" : "default"} accessibilityLabel={accessibilityLabel} />
     );
   }
+  // Plan 67: full-colour art where there is some; status tones and filled accents keep the glyph.
+  const choice = iconArt(props.name, props.tone ?? "default");
+  if (choice) return <ArtIcon choice={choice} {...props} />;
   return <GlyphIcon {...props} />;
+}
+
+function ArtIcon({ choice, size = "md", faded = false, accessibilityLabel }: IconProps & { choice: ArtChoice }) {
+  const { resolved } = useTheme();
+  const { key, ground } = choice;
+  const onDark = (ground === "theme" ? resolved : ground) === "dark";
+  const px = sizes[size];
+
+  return (
+    <View {...aiLogoA11y(accessibilityLabel)} style={{ width: px, height: px, opacity: faded ? 0.6 : 1 }}>
+      <Image
+        source={onDark && hasDarkArt(key) ? darkArt[key] : art[key]}
+        contentFit="contain"
+        style={{ width: px, height: px }}
+      />
+    </View>
+  );
 }
 
 function GlyphIcon({ name, size = "md", tone = "default", accessibilityLabel }: IconProps) {

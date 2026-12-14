@@ -4,6 +4,7 @@ static checks that the assistant stays isolated (demo-guarded, no fixtures, no A
 storage, no logging). */
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
@@ -12,7 +13,8 @@ const source = (f: string) => readFileSync(join(SRC_DIR, f), "utf8");
 
 describe("full-screen assistant layer", () => {
   const mount = source("features/staff/assistant/AssistantMount.tsx");
-  const backdrop = source("features/staff/components/assistant/AssistantBackdrop.tsx");
+  // Plan 70g: the backdrop and the gradient moved to shared/assistant/visual (the staff paths re-export them).
+  const backdrop = source("shared/assistant/visual/AssistantBackdrop.tsx");
   const panel = source("features/staff/components/assistant/AssistantPanel.tsx");
 
   it("always opens as one full-screen Modal (no docked, slide-over or sheet variants)", () => {
@@ -31,7 +33,8 @@ describe("full-screen assistant layer", () => {
     assert.match(mount, /pb-safe pt-safe/);
     assert.match(mount, /accessibilityViewIsModal role="dialog" aria-modal aria-label="AgentDesk AI"/);
     // Escape on the web comes from react-native-web's Modal, which calls onRequestClose.
-    const webModal = readFileSync(join(import.meta.dirname, "../../node_modules/react-native-web/dist/exports/Modal/ModalContent.js"), "utf8");
+    // Plan 76: resolve the package wherever npm installed it (no root workspace any more).
+    const webModal = readFileSync(createRequire(import.meta.url).resolve("react-native-web/dist/exports/Modal/ModalContent.js"), "utf8");
     assert.match(webModal, /e\.key === 'Escape'[\s\S]*onRequestClose\(\)/);
     assert.match(mount, /onRequestClose=\{onClose\}/);
   });
@@ -42,8 +45,14 @@ describe("full-screen assistant layer", () => {
 
   it("keeps the header's Sample data badge on one line on phones (D1)", () => {
     // The badge's wrapper must not shrink (it wrapped onto two lines at 390 px when it was flex-1).
-    assert.match(panel, /<View className="shrink-0">\s*<Badge label="Sample data" tone="info" \/>/);
-    assert.match(panel, /className="shrink font-inter-semibold" numberOfLines=\{1\}>\s*AgentDesk AI/);
+    // Plan 70e: the label comes from the mount; the demo mount passes "Sample data".
+    // Plan 71: the header is the shared AssistantHeader; the panel passes the mount's badge.
+    const header = source("shared/assistant/visual/AssistantHeader.tsx");
+    assert.match(header, /<View className="shrink-0 flex-row">\s*<Badge label=\{badge\} tone="info" \/>/);
+    assert.match(panel, /<AssistantHeader badge=\{notice\.badge\}/);
+    assert.match(source("features/staff/assistant/DemoAssistantMount.tsx"), /badge: "Sample data"/);
+    // 2026-12-14: the named bar (title, "Assistant", "Available") was removed at the user's request.
+    assert.doesNotMatch(header, />\s*(AgentDesk AI|Assistant|Available)\s*<|<SparkleBadge/);
   });
 
   it("the backdrop uses theme tokens only, stops for Reduce Motion and cancels its loops", () => {
@@ -65,7 +74,7 @@ describe("full-screen assistant layer", () => {
 });
 
 describe("Ask AI launcher gradient (plan 37)", () => {
-  const gradient = source("features/staff/components/assistant/AssistantGradient.tsx");
+  const gradient = source("shared/assistant/visual/AssistantGradient.tsx");
   const pill = source("features/staff/components/assistant/LauncherPill.tsx");
   const mount = source("features/staff/assistant/AssistantMount.tsx");
   const panel = source("features/staff/components/assistant/AssistantPanel.tsx");
@@ -93,8 +102,14 @@ describe("Ask AI launcher gradient (plan 37)", () => {
     assert.match(pill, /web:focus-visible:outline-accent/);
   });
 
-  it("the assistant header shows the gradient sparkle badge", () => {
-    assert.match(panel, /<SparkleBadge \/>/);
+  it("the assistant keeps Close without the named top bar", () => {
+    // 2026-12-14: the top bar with the badge was removed at the user's request; the centred hero logo
+    // (the same gradient disc, scaled up) is the assistant's mark now. Close stays.
+    const header = source("shared/assistant/visual/AssistantHeader.tsx");
+    assert.match(header, /accessibilityLabel="Close AgentDesk AI"/);
+    // 2026-12-14: New conversation (refresh) removed at the user's request.
+    assert.doesNotMatch(header, /Start a new conversation|name="refresh"/);
+    assert.match(panel, /<AssistantHeader /);
   });
 });
 
@@ -119,7 +134,10 @@ describe("assistant isolation", () => {
     for (const f of assistantFiles) {
       const src = read(f);
       assert.doesNotMatch(src, /fixtures/, `${f}: fixtures`);
-      assert.doesNotMatch(src, /\/api\/|apiFetch|fetch\(|axios|supabase|cohere/i, `${f}: network`);
+      // Plan 70e: only the live assistant talks to the server, and only through live/api.ts (authedRequest).
+      if (f === "features/staff/assistant/live/api.ts") assert.match(src, /authedRequest/);
+      // Type-only imports are erased at build time (the shared card types live in api/ai-types.ts).
+      else assert.doesNotMatch(src.replace(/^(import|export) type .*$/gm, ""), /\/api\/|apiFetch|fetch\(|axios|supabase|cohere/i, `${f}: network`);
       assert.doesNotMatch(src, /AsyncStorage|SecureStore|localStorage|sessionStorage|expo-file-system|MMKV/, `${f}: device storage`);
       assert.doesNotMatch(src, /console\./, `${f}: logging`);
     }
@@ -147,15 +165,21 @@ describe("assistant isolation", () => {
       outside.filter((f) => !DOCTOR_PILL_USERS.includes(f)),
       ["features/staff/components/shell/StaffShell.tsx"],
     );
-    for (const f of ["LauncherPill.tsx", "AssistantGradient.tsx"]) {
-      assert.doesNotMatch(read(`features/staff/components/assistant/${f}`), /demo|engine|seed|sample/i, `${f} stays visual only`);
+    for (const f of ["features/staff/components/assistant/LauncherPill.tsx", "shared/assistant/visual/AssistantGradient.tsx", "shared/assistant/visual/AssistantBackdrop.tsx"]) {
+      assert.doesNotMatch(read(f), /demo|engine|seed|sample/i, `${f} stays visual only`);
     }
     const shell = read("features/staff/components/shell/StaffShell.tsx");
     assert.doesNotMatch(shell, /^import[^;]*assistant\//m, "no static import of assistant code");
     assert.match(
       shell,
-      /__DEV__ && process\.env\.EXPO_PUBLIC_DEMO_DATA === "1"\s*\?[^:]{0,120}require\("\.\.\/\.\.\/assistant\/AssistantMount"\)/,
+      /= *\n? *__DEV__ && process\.env\.EXPO_PUBLIC_DEMO_DATA === "1"\s*\?[^:]{0,120}require\("\.\.\/\.\.\/assistant\/DemoAssistantMount"\)/,
       "the require sits inside the literal guard",
+    );
+    // Plan 70e (Q4): the live mount sits behind the literal app switch, and never in demo mode.
+    assert.match(
+      shell,
+      /process\.env\.EXPO_PUBLIC_AI_ASSISTANT === "1" && !\(__DEV__ && process\.env\.EXPO_PUBLIC_DEMO_DATA === "1"\)\s*\?[^:]{0,120}require\("\.\.\/\.\.\/assistant\/LiveAssistantMount"\)/,
+      "the live require sits inside the literal switch",
     );
   });
 

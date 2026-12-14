@@ -28,6 +28,7 @@ export function useLeaveGuard(dirty: boolean) {
 
   // A screen that stayed mounted after leaving (nothing navigated) guards again from its next edit.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- plan 77 (approved): effect order is load-bearing. "Leave without saving" drops the draft and calls leave() in one tap; go() below must run in that commit before this re-arms the guard.
     if (!dirty) setLeaving(null);
   }, [dirty]);
 

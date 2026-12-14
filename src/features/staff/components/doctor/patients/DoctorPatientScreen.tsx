@@ -116,7 +116,7 @@ export function DoctorPatientScreen({ id, askOnOpen = false }: { id: string; ask
         <SectionBody
           section={upcoming}
           isEmpty={(d) => d.appointments.filter((v) => isFutureScheduled(v, now)).length === 0}
-          empty={{ icon: "calendar", title: "No upcoming visits", description: "Their next visit with you will appear here." }}
+          empty={{ icon: "appointment", title: "No upcoming visits", description: "Their next visit with you will appear here." }}
           skeleton={<VisitRowsSkeleton rows={2} label="Loading upcoming visits" />}
         >
           {(d) => <VisitRows rows={d.appointments.filter((v) => isFutureScheduled(v, now))} today={today} onOpen={open} />}
@@ -127,7 +127,7 @@ export function DoctorPatientScreen({ id, askOnOpen = false }: { id: string; ask
         <SectionBody
           section={previous}
           isEmpty={(d) => d.appointments.length === 0}
-          empty={{ icon: "calendar", title: "No previous visits", description: "Earlier visits with you will appear here." }}
+          empty={{ icon: "appointment", title: "No previous visits", description: "Earlier visits with you will appear here." }}
           skeleton={<VisitRowsSkeleton label="Loading previous visits" />}
         >
           {(d) => (

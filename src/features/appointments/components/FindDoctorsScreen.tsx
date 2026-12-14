@@ -2,9 +2,10 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, TextInput, View, useWindowDimensions } from "react-native";
 
-import { Chip, EmptyState, Icon, Text, useToast } from "@/shared/components/ui";
+import { Chip, EmptyState, Icon, keyboardScroll, Text, useToast } from "@/shared/components/ui";
 
 import { DoctorDirectorySkeleton } from "@/features/patients/components/skeletons/PatientSkeletons";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { useThemeColor } from "@/shared/hooks/useThemeColor";
 
 import { DemoClinicBanner } from "@/features/patients/components/SampleDataBanner";
@@ -22,6 +23,7 @@ import { DoctorDirectoryCard } from "./DoctorDirectoryCard";
  * Plan 54: a responsive card grid, a heart on each card (saved on the server), and a selected
  * card whose View Profile and Book actions appear in a bar. */
 export function FindDoctorsScreen({ initialQuery = "", intent }: { initialQuery?: string; intent?: string }) {
+  const pull = usePullToRefresh();
   const doctors = useDoctorDirectory();
   const toast = useToast();
   const favourites = useFavouriteDoctors(() => toast({ message: "Couldn't update favourites. Try again.", tone: "danger" }));
@@ -57,7 +59,7 @@ export function FindDoctorsScreen({ initialQuery = "", intent }: { initialQuery?
 
   return (
     <View className="flex-1">
-      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="mx-auto w-full max-w-[960px] gap-6 px-5 py-8">
+      <ScrollView className="flex-1" {...keyboardScroll} refreshControl={pull} keyboardShouldPersistTaps="handled" contentContainerClassName="mx-auto w-full max-w-[960px] gap-6 px-5 py-8">
         <View className="gap-1">
           <Text variant="h3" accessibilityRole="header">
             {intent === "book" ? "Book an appointment" : "Find a doctor"}

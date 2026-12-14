@@ -18,7 +18,7 @@ export function StatCard({ label, icon, hint, stat }: { label: string; icon: Ico
         <View className="size-8 items-center justify-center rounded-md bg-accent-soft">
           <Icon name={icon} size="sm" tone="accent" />
         </View>
-        <Text variant="body-sm" tone="secondary" numberOfLines={1} className="min-w-0 flex-1">
+        <Text variant="body-sm" tone="secondary" numberOfLines={2 /* plan 72 F2: phones only; the website keeps 1 */} className="min-w-0 flex-1">
           {label}
         </Text>
       </View>

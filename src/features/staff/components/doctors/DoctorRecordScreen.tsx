@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
-import { Avatar, Badge, Button, Card, Checkbox, EmptyState, Input, Modal, Text, useToast } from "@/shared/components/ui";
+import { Avatar, Badge, Button, Card, Checkbox, EmptyState, Input, keyboardScroll, Modal, Text, useToast } from "@/shared/components/ui";
 import { toRemoteError } from "@/shared/hooks/useRemoteData";
 import { cn } from "@/shared/lib/cn";
 
@@ -153,7 +153,7 @@ export function DoctorRecordScreen({ role, id, edit }: { role: FrontDeskRole; id
         <SectionBody
           section={sections.upcoming}
           isEmpty={(u) => u.appointments.length === 0}
-          empty={{ icon: "calendar", title: "Nothing scheduled", description: "Upcoming visits with this doctor will appear here." }}
+          empty={{ icon: "appointment", title: "Nothing scheduled", description: "Upcoming visits with this doctor will appear here." }}
           skeleton={<AppointmentRowsSkeleton label="Loading scheduled visits" />}
         >
           {(u) => (
@@ -290,7 +290,7 @@ function EditDoctor({ role, doctor, pad, onSaved }: { role: FrontDeskRole; docto
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={pad} keyboardShouldPersistTaps="handled">
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={pad} keyboardShouldPersistTaps="handled">
       <PageHeader title="Edit doctor" description={`${doctor.fullName}. Name, weekly hours and days off can't be changed here yet.`} />
       <Card tone="outline" padding="lg" className="gap-5">
         <Input

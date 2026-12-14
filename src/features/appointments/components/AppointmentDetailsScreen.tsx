@@ -44,7 +44,7 @@ export function AppointmentDetailsScreen({ id, reschedule }: { id: string; resch
     return (
       <ScrollView contentContainerClassName="mx-auto w-full max-w-[760px] px-5 py-8">
         {appointment.error.code === "APPOINTMENT_NOT_FOUND" ? (
-          <EmptyState icon="calendar" title="Visit not found" description="It may belong to another account or no longer exist." />
+          <EmptyState icon="appointment" title="Visit not found" description="It may belong to another account or no longer exist." />
         ) : (
           <SectionError error={appointment.error} onRetry={appointment.reload} />
         )}
@@ -60,7 +60,7 @@ export function AppointmentDetailsScreen({ id, reschedule }: { id: string; resch
       return (
         <ScrollView contentContainerClassName="mx-auto w-full max-w-[760px] gap-4 px-5 py-8">
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="This visit can't be moved"
             description="Only an upcoming scheduled visit can be rescheduled."
             action={<Button title="View visit" size="md" onPress={() => router.replace({ pathname: "/patient/appointments/[id]", params: { id } })} />}
@@ -179,7 +179,7 @@ function VisitPrescription({ appointmentId, today }: { appointmentId: string; to
         <SectionError error={prescription.error} onRetry={prescription.reload} />
       ) : prescription.data === null ? (
         <Text variant="body-sm" tone="secondary">
-          Your doctor hasn't saved a prescription for this visit.
+          Your doctor hasn&apos;t saved a prescription for this visit.
         </Text>
       ) : (
         <MedicineRows medicines={prescription.data.medicines} />

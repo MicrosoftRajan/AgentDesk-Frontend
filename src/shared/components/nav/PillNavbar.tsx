@@ -1,10 +1,11 @@
-import { router, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 import { Icon, Logo, Text } from "@/shared/components/ui";
 import { guardedNavigate } from "@/shared/lib/leave-guard";
 import { cn } from "@/shared/lib/cn";
+import { openTab } from "@/shared/lib/navigate";
 
 import { NavMoreMenu } from "./NavMoreMenu";
 import { usePillTone } from "./pillTone";
@@ -40,7 +41,7 @@ export function PillNavbar({ items, overflow, activeKey, label, homeHref, right 
         <Pressable
           accessibilityRole="link"
           accessibilityLabel="AgentDesk home"
-          onPress={() => guardedNavigate(() => router.push(homeHref as Href))}
+          onPress={() => guardedNavigate(() => openTab(homeHref as Href))}
           className={cn("size-12 items-center justify-center rounded-md web:transition-opacity web:hover:opacity-90 active:opacity-80 web:focus-visible:outline-2 web:focus-visible:outline-offset-2", t.focus)}
         >
           {/* Plan 58: the 48 px tile on its own, no circle behind it; matches the 48 px profile pill. */}
@@ -67,14 +68,14 @@ function PillLink({ item, selected }: { item: NavItemModel; selected: boolean })
       accessibilityLabel={count > 0 ? `${item.label}, ${count} waiting` : item.label}
       accessibilityState={{ selected }}
       aria-current={selected ? "page" : undefined}
-      onPress={() => guardedNavigate(() => router.push(item.href as Href))}
+      onPress={() => guardedNavigate(() => openTab(item.href as Href))}
       className={cn(
         "h-11 flex-row items-center gap-2 rounded-full px-4 web:transition-colors web:focus-visible:outline-2",
         t.focus,
         selected ? t.on : t.hover,
       )}
     >
-      <Icon name={item.icon} size="sm" tone={selected ? t.text : t.muted} />
+      <Icon name={item.icon} size="sm" tone={selected ? t.text : t.muted} faded={!selected} />
       <Text variant="body-sm" tone={selected ? t.text : t.muted} numberOfLines={1} className={selected ? "font-inter-semibold" : "font-inter-medium"}>
         {item.label}
       </Text>

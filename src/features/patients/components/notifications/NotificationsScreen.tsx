@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { Button, EmptyState, Icon, Tabs, Text, useToast } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { NotificationListSkeleton } from "../skeletons/PatientSkeletons";
 
 import { SectionError } from "../dashboard/SectionError";
@@ -20,6 +21,7 @@ const tabs: { label: string; value: Filter }[] = [
 ];
 
 export function NotificationsScreen() {
+  const pull = usePullToRefresh();
   const [filter, setFilter] = useState<Filter>("all");
   const list = useNotifications(filter === "unread");
   const toast = useToast();
@@ -52,7 +54,7 @@ export function NotificationsScreen() {
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName="mx-auto w-full max-w-[760px] gap-6 px-5 py-8">
       <View className="flex-row items-center justify-between gap-4">
         <Text variant="h3" accessibilityRole="header">
           Notifications
@@ -68,7 +70,7 @@ export function NotificationsScreen() {
       ) : list.data.notifications.length === 0 ? (
         <View className="rounded-xl border border-border native:corner-squircle">
           <EmptyState
-            icon="bell"
+            icon="bell-empty"
             title={filter === "unread" ? "No unread notifications" : "No notifications yet"}
             description="Updates about your visits, like a completed appointment, appear here."
           />

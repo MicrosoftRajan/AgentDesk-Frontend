@@ -8,17 +8,18 @@ import { curves, motion } from "@/shared/theme";
 import { AssistantBackdrop } from "../components/assistant/AssistantBackdrop";
 import { AssistantPanel } from "../components/assistant/AssistantPanel";
 import { LauncherPill } from "../components/assistant/LauncherPill";
-import type { StaffRole } from "../demo/types";
-import { useAssistantSession } from "./useAssistantSession";
+import type { FrontDeskRole } from "../nav";
+import type { AssistantSession } from "./view-model";
 
 /* AgentDesk AI in the staff shell (plan 36d). It opens full screen over the whole staff app
 (sidebar, top bar and phone tabs) on every screen size, above an animated gradient.
-StaffShell loads this file only behind the literal demo guard, so none of the assistant code or
-text is in a production bundle. */
+This file is the shared layer only (plan 70e §1): it renders whatever session it is given.
+DemoAssistantMount gives it the sample engine, LiveAssistantMount the server. StaffShell loads each
+of those only behind its own literal guard, so neither is bundled when its switch is off. */
 
 export type AssistantMountProps = {
   userId: string;
-  role: StaffRole;
+  role: FrontDeskRole;
   open: boolean;
   onClose: () => void;
 };
@@ -37,10 +38,15 @@ function usePresence(open: boolean) {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(open);
   const progress = useSharedValue(0);
+  // Opening shows the layer at once. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setShown(true);
+  }
 
   useEffect(() => {
     if (open) {
-      setShown(true);
       progress.value = withTiming(1, { duration: reduceMotion ? 0 : motion.slow, easing: Easing.bezier(...curves.emphasized) });
       return;
     }
@@ -56,9 +62,8 @@ function usePresence(open: boolean) {
   return { shown, style };
 }
 
-function Session({ userId, role, open, onClose }: AssistantMountProps) {
-  // Mounted for the whole staff session: closing the layer keeps the conversation.
-  const { conversation, dispatch } = useAssistantSession(userId, role);
+/** The full-screen layer. Its session hook is mounted for the whole staff session, so closing keeps the conversation. */
+export function AssistantLayer({ role, session, open, onClose }: { role: FrontDeskRole; session: AssistantSession; open: boolean; onClose: () => void }) {
   const { shown, style } = usePresence(open);
 
   // onRequestClose: Android back button, and Escape on the web (react-native-web's Modal listens
@@ -74,8 +79,7 @@ function Session({ userId, role, open, onClose }: AssistantMountProps) {
         >
           <AssistantPanel
             role={role}
-            conversation={conversation}
-            dispatch={dispatch}
+            session={session}
             onClose={onClose}
             onNavigate={onClose}
             autoFocus={Platform.OS === "web"}
@@ -84,9 +88,4 @@ function Session({ userId, role, open, onClose }: AssistantMountProps) {
       </Animated.View>
     </Modal>
   );
-}
-
-/** Keyed by user and role: a different staff member or role starts a fresh conversation. */
-export function AssistantMount(props: AssistantMountProps) {
-  return <Session key={`${props.userId}:${props.role}`} {...props} />;
 }

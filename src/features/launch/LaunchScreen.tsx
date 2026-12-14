@@ -92,31 +92,31 @@ export function LaunchScreen({ ready, onDone }: LaunchScreenProps) {
 
   useEffect(() => {
     const fade = (ms: number) => ({ duration: reduce ? 200 : ms, easing: rise });
-    mark.value = withTiming(1, fade(400));
-    name.value = withDelay(reduce ? 0 : 250, withTiming(1, fade(400)));
-    tagline.value = withDelay(reduce ? 0 : 330, withTiming(1, fade(400)));
-    footer.value = withDelay(reduce ? 0 : 450, withTiming(1, fade(400)));
+    mark.set(withTiming(1, fade(400)));
+    name.set(withDelay(reduce ? 0 : 250, withTiming(1, fade(400))));
+    tagline.set(withDelay(reduce ? 0 : 330, withTiming(1, fade(400))));
+    footer.set(withDelay(reduce ? 0 : 450, withTiming(1, fade(400))));
     if (reduce) {
-      scale.value = 1;
-      level.value = FILL_HOLD;
-      glow.value = withTiming(0.2, fade(400));
+      scale.set(1);
+      level.set(FILL_HOLD);
+      glow.set(withTiming(0.2, fade(400)));
     } else {
-      scale.value = withSpring(1, spring);
-      float.value = withDelay(500, withRepeat(withTiming(1, { duration: 1600, easing: sine }), -1, true));
+      scale.set(withSpring(1, spring));
+      float.set(withDelay(500, withRepeat(withTiming(1, { duration: 1600, easing: sine }), -1, true)));
       // Fade up, then breathe softly behind the mark.
-      glow.value = withSequence(
+      glow.set(withSequence(
         withTiming(0.18, fade(400)),
         withRepeat(withTiming(0.32, { duration: 1200, easing: sine }), -1, true),
-      );
+      ));
       // Water: rises quickly, then creeps toward FILL_HOLD while startup works. Never a percentage.
-      level.value = withDelay(
+      level.set(withDelay(
         200,
         withSequence(
           withTiming(FILL_ENTER, { duration: FILL_ENTER_MS, easing: settle }),
           withTiming(FILL_HOLD, { duration: FILL_CREEP_MS, easing: settle }),
         ),
-      );
-      phase.value = withRepeat(withTiming(1, { duration: WAVE_MS, easing: Easing.linear }), -1, false);
+      ));
+      phase.set(withRepeat(withTiming(1, { duration: WAVE_MS, easing: Easing.linear }), -1, false));
     }
     const all = [mark, scale, float, glow, name, tagline, footer, level, phase];
     return () => all.forEach((v) => cancelAnimation(v));
@@ -125,13 +125,13 @@ export function LaunchScreen({ ready, onDone }: LaunchScreenProps) {
   useEffect(() => {
     if (state.phase !== "leaving") return;
     // Fill the shield to the top, then fade the whole screen away.
-    level.value = reduce ? 1 : withTiming(1, { duration: FILL_FINISH_MS, easing: settle });
-    screen.value = withDelay(
+    level.set(reduce ? 1 : withTiming(1, { duration: FILL_FINISH_MS, easing: settle }));
+    screen.set(withDelay(
       reduce ? 0 : FILL_FINISH_MS,
       withTiming(0, { duration: EXIT_MS, easing: rise }, (finished) => {
         if (finished) scheduleOnRN(dispatch, { type: "left" });
       }),
-    );
+    ));
   }, [state.phase, screen, level, reduce]);
 
   useEffect(() => {

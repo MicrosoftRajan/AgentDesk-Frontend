@@ -30,7 +30,7 @@ export function UpcomingAppointmentCard({ upcoming, today, compact, ...actions }
       ) : upcoming.data === null ? (
         <View className="rounded-xl border border-border native:corner-squircle">
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="No upcoming appointments"
             description="Book your next visit whenever you're ready."
             action={<Button title="Book Appointment" size="md" onPress={actions.onBook} />}
@@ -59,7 +59,7 @@ function AppointmentDetails({
       <View className="flex-row items-start gap-4">
         <Avatar name={appointment.doctor.fullName} size="md" />
         <View className="min-w-0 flex-1 gap-0.5">
-          <Text variant="h4" numberOfLines={1}>
+          <Text variant="h4" numberOfLines={2 /* plan 72 F1: phones only; the website keeps 1 */}>
             {appointment.doctor.fullName}
           </Text>
           <Text variant="body-sm" tone="secondary" numberOfLines={1}>

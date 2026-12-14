@@ -18,7 +18,7 @@ export function SampleApprovalsBanner() {
       <View className="flex-1 gap-0.5">
         <Text variant="label">Sample approval requests</Text>
         <Text variant="body-sm" tone="secondary">
-          Decisions here change only sample visits, never real appointments. The approvals backend isn't built yet. Everything
+          Decisions here change only sample visits, never real appointments. The approvals backend isn&apos;t built yet. Everything
           resets when the app reloads.
         </Text>
       </View>

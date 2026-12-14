@@ -66,8 +66,10 @@ export function UploadRecordDialog({
   const [failure, setFailure] = useState<string | null>(null);
   const doneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Each opening starts empty; closing drops the file from memory.
-  useEffect(() => {
+  // Each opening starts empty; closing drops the file from memory. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
     setFile(null);
     setZoneError(null);
     setShakeKey(0);
@@ -77,7 +79,7 @@ export function UploadRecordDialog({
     setErrors({});
     setPhase("edit");
     setFailure(null);
-  }, [visible]);
+  }
 
   useEffect(() => () => {
     if (doneTimer.current) clearTimeout(doneTimer.current);
@@ -245,7 +247,7 @@ export function UploadRecordDialog({
             </Animated.View>
           ) : null}
 
-          <Text variant="caption">Only you and doctors caring for you can open this file. It isn't saved on this device.</Text>
+          <Text variant="caption">Only you and doctors caring for you can open this file. It isn&apos;t saved on this device.</Text>
           {failure ? (
             <Text accessibilityRole="alert" variant="body-sm" tone="danger">
               {failure}

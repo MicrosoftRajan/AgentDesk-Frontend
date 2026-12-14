@@ -17,49 +17,21 @@ import { matchDoctors, matchNames, plainName, type Match } from "./match.ts";
 import type { Language } from "./normalize.ts";
 import { parseMessage, type DateHint, type Parsed, type TimeHint } from "./parse.ts";
 import { dayLabel, decisionReply, kindLabel, refusalText, reply, timeLabel } from "./replies.ts";
+import type { AssistantEvent, Choice, PatientCard, Pick, PreviewView, Body as ViewBody, Message as ViewMessage } from "./view-model.ts";
 
 /* ---- Shapes ------------------------------------------------------------------------------------ */
 
-export type Pick =
-  | { field: "patient"; id: string }
-  | { field: "doctor"; id: string }
-  | { field: "visit"; id: string }
-  | { field: "date"; date: string }
-  | { field: "otherDate" }
-  | { field: "time"; time: string }
-  | { field: "slot"; doctorId: string; date: string; time: string };
+/* The view shapes live in view-model.ts (plan 70e §1), so the panel can render without this engine. */
+export type { AssistantEvent, Choice, PatientCard, Pick } from "./view-model.ts";
 
-export type Choice = { label: string; pick: Pick };
-
-export type PatientCard = {
-  patientId: string;
-  name: string;
-  dateOfBirth: string;
-  visits: { visitId: string; label: string }[];
-};
-
-export type Preview = {
+export type Preview = PreviewView & {
   kind: RequestKind;
-  patientName: string;
-  doctorName: string;
-  /** Reschedule and cancel: the visit as it is now. */
-  current: { date: string; startTime: string } | null;
-  /** Booking and reschedule: the time asked for. */
-  requested: { date: string; startTime: string } | null;
-  reason: string | null;
   input: RequestInput;
 };
 
-export type Body =
-  | { type: "text"; text: string }
-  | { type: "choices"; text: string; choices: Choice[] }
-  | { type: "patients"; text: string; patients: PatientCard[] }
-  | { type: "slots"; text: string; doctorId: string; date: string; slots: Slot[] }
-  | { type: "preview"; text: string; preview: Preview }
-  | { type: "submitted"; text: string; requestId: string; kind: RequestKind }
-  | { type: "error"; text: string };
+export type Body = ViewBody<Preview>;
 
-export type Message = { id: string; from: "staff" | "assistant"; body: Body };
+export type Message = ViewMessage<Preview>;
 
 type NameQuery<T> = { match: Match<T>; words: string[] };
 
@@ -89,14 +61,6 @@ export type Conversation = {
   activeId: string | null;
   seq: number;
 };
-
-export type AssistantEvent =
-  | { type: "text"; text: string }
-  | { type: "pick"; messageId: string; pick: Pick; label: string }
-  | { type: "submit"; messageId: string; reason?: string }
-  | { type: "edit"; messageId: string }
-  | { type: "discard"; messageId: string }
-  | { type: "clear" };
 
 export type EngineContext = {
   state: StaffDemoState;
@@ -550,6 +514,9 @@ function onPick(c0: Conversation, ctx: EngineContext, pick: Pick, label: string)
       if (d.intent === "book") d = { ...d, doctorId: pick.doctorId };
       d = { ...d, date: pick.date, dateHint: null, time: null, timeHint: { kind: "time", time: pick.time } };
       break;
+    case "handle":
+      // Server handles exist only in the live assistant; the sample engine never offers them.
+      return c0;
   }
   return advance(c, ctx, { ...d, ready: false });
 }

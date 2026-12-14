@@ -1,9 +1,11 @@
-import { Slot, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator } from "react-native";
 
 import { useRoleGuard } from "@/shared/auth/guard";
+import { WorkspaceOutlet } from "@/shared/components/nav";
 import { Screen } from "@/shared/components/ui";
 
+import { navFor } from "../../nav";
 import { StaffShell } from "../shell/StaffShell";
 import { DoctorAppointmentScreen } from "./appointments/DoctorAppointmentScreen";
 import { DoctorAppointmentsScreen } from "./appointments/DoctorAppointmentsScreen";
@@ -25,6 +27,7 @@ server checks the token and role on every request and scopes a doctor to their o
 
 /* A stable one-role list, so the guard's effect does not re-run on every render. */
 const ONLY_DOCTOR = ["doctor"] as const;
+const TABS = navFor("doctor", true).map((item) => item.href);
 /* Sample ids: the seed's UUID-shaped ids and the store's generated "visit-N". */
 const SAMPLE_ID = /^[a-z0-9-]{1,40}$/;
 
@@ -41,7 +44,7 @@ export function DoctorLayout() {
   if (!user) return <Waiting />;
   return (
     <StaffShell role="doctor" user={user}>
-      <Slot />
+      <WorkspaceOutlet ground="canvas-subtle" home="/staff/doctor" tabs={TABS} />
     </StaffShell>
   );
 }

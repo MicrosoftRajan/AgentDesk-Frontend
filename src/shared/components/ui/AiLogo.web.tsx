@@ -5,14 +5,11 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { sizes as tokenSizes } from "@agentdesk/design-tokens";
 
-import { AI_LOGO_STILL_FRAME, aiLogoA11y, aiLogoSources, type AiLogoProps } from "./ai-logo-shared";
+import { AI_LOGO_STILL_FRAME, aiLogoA11y, aiLogoSources, DOTLOTTIE_WASM_URL, type AiLogoProps } from "./ai-logo-shared";
 
 export type { AiLogoProps } from "./ai-logo-shared";
 
-/* The player's engine is served from our own `public/` folder, not the default public CDN. The
-file name carries the @lottiefiles/dotlottie-web version: copy the new file when that package
-is upgraded (plan 47). */
-setWasmUrl("/lottie/dotlottie-player-0.44.0.wasm");
+setWasmUrl(DOTLOTTIE_WASM_URL);
 
 /* Plan 47, web: the same animated AI mark as AiLogo.tsx, through dotLottie (what
 lottie-react-native itself uses on web), so Reduce Motion can hold one still frame. */

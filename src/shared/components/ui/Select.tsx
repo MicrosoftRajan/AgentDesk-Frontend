@@ -13,7 +13,7 @@ export type SelectOption<T extends string> = { label: string; value: T };
 export type SelectProps<T extends string> = {
   label: string;
   value: T | null;
-  options: ReadonlyArray<SelectOption<T>>;
+  options: readonly SelectOption<T>[];
   onChange: (value: T) => void;
   placeholder?: string;
   icon?: IconName;

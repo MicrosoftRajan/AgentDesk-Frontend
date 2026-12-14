@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable } from "react-native";
 
 import type { DropZoneProps } from "./DropZone";
@@ -11,7 +11,10 @@ export function DropZone({ onPick, onDropFile, disabled, shakeKey, error }: Drop
   const ref = useRef<ComponentRef<typeof Pressable>>(null);
   const [active, setActive] = useState(false);
   const latest = useRef({ onDropFile, disabled });
-  latest.current = { onDropFile, disabled };
+  // Plan 77: kept current after every commit (not during render), before any drop event can read it.
+  useLayoutEffect(() => {
+    latest.current = { onDropFile, disabled };
+  });
 
   useEffect(() => {
     const el = ref.current as unknown as HTMLElement | null;

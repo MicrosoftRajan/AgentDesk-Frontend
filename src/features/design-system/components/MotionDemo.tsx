@@ -23,7 +23,7 @@ export function MotionDemo({
 
   const play = () => {
     const target = atEnd ? 0 : Math.max(track - DOT, 0);
-    x.value = kind === "spring" ? withSpring(target, spring) : withTiming(target, { duration: motion[kind] });
+    x.set(kind === "spring" ? withSpring(target, spring) : withTiming(target, { duration: motion[kind] }));
     setAtEnd(!atEnd);
   };
 

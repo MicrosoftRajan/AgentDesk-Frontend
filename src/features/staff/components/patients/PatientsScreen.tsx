@@ -2,7 +2,8 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Avatar, Badge, Button, Chip, Icon, Input, Text } from "@/shared/components/ui";
+import { Avatar, Badge, Button, Chip, Icon, Input, keyboardScroll, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { formatDay } from "../../../patients/lib/clinic-time";
@@ -38,6 +39,7 @@ function useDebounced<T>(value: T, ms = 300): T {
  * phone, at least 2 characters). The search text stays in memory only, never in the URL.
  */
 export function PatientsScreen({ role }: { role: FrontDeskRole }) {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const phone = layoutFor(width).nav === "tabs";
   const wide = width >= BREAKPOINTS.desktop;
@@ -50,7 +52,7 @@ export function PatientsScreen({ role }: { role: FrontDeskRole }) {
   const searching = searchTerm(query) !== undefined;
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="Patients"
         description="Every patient record at the clinic."

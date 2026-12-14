@@ -4,10 +4,14 @@ import { View } from "react-native";
 
 import type { AuthUser } from "@/shared/api/auth";
 import { FloatingTabBar, PillNavbar, type NavItemModel } from "@/shared/components/nav";
+import { KeyboardArea } from "@/shared/components/ui";
 
 import { useNavChrome } from "../../../patients/lib/useNavChrome";
 import { clinicDay } from "../../lib/dashboard";
+import { AI_ASSISTANT_SWITCH } from "../../ai-switch";
 import { STAFF_DEMO_MODE } from "../../demo";
+import { useAiStatus } from "../../hooks/useAiStatus";
+import { usePendingCardCount } from "../../hooks/useApprovalCards";
 import { useNow } from "../../hooks/useNow";
 import { useStaffNavBadges } from "../../hooks/useStaffNavBadges";
 import { useExpiryTicker } from "../../hooks/useStaffDemo";
@@ -16,14 +20,23 @@ import { StaffBottomNav } from "./StaffBottomNav";
 import { StaffProfileMenu } from "./StaffProfileMenu";
 import { StaffTopbar } from "./StaffTopbar";
 
-type AssistantModule = typeof import("../../assistant/AssistantMount");
+type AssistantModule = typeof import("../../assistant/DemoAssistantMount");
 
 /* Plan 36d: AgentDesk AI loads only behind the literal demo guard. In a production build Metro
 replaces `__DEV__` with false and drops the require, so no assistant code or text is bundled. */
-const assistant: AssistantModule | null =
+const demoAssistant: AssistantModule | null =
   __DEV__ && process.env.EXPO_PUBLIC_DEMO_DATA === "1"
     ? // eslint-disable-next-line @typescript-eslint/no-require-imports
-      (require("../../assistant/AssistantMount") as AssistantModule)
+      (require("../../assistant/DemoAssistantMount") as AssistantModule)
+    : null;
+
+/* Plan 70e (Q4): the live AgentDesk AI loads only behind the literal app switch, and never in demo
+mode. Expo inlines EXPO_PUBLIC_* at build time, so a build without the switch drops the require.
+It shows only while GET /ai/status says the assistant is available. */
+const liveAssistant: AssistantModule | null =
+  process.env.EXPO_PUBLIC_AI_ASSISTANT === "1" && !(__DEV__ && process.env.EXPO_PUBLIC_DEMO_DATA === "1")
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports
+      (require("../../assistant/LiveAssistantMount") as AssistantModule)
     : null;
 
 const NAV_LABEL: Record<StaffWorkspaceRole, string> = {
@@ -40,9 +53,15 @@ export function StaffShell({ role, user, children }: { role: StaffWorkspaceRole;
   const chrome = useNavChrome();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const pathname = usePathname();
-  const title = staffPageTitle(role, pathname, STAFF_DEMO_MODE);
-  const activeKey = activeStaffItem(role, pathname, STAFF_DEMO_MODE)?.key;
-  const badges = useStaffNavBadges(role);
+  // Plan 70e: the server's word on the live assistant and real cards (always off without the switch).
+  const ai = useAiStatus(role, AI_ASSISTANT_SWITCH && role !== "doctor");
+  const withCards = !STAFF_DEMO_MODE && ai.cards;
+  const assistant = demoAssistant ?? (ai.assistant ? liveAssistant : null);
+  const title = staffPageTitle(role, pathname, STAFF_DEMO_MODE, withCards);
+  const activeKey = activeStaffItem(role, pathname, STAFF_DEMO_MODE, withCards)?.key;
+  const demoBadges = useStaffNavBadges(role);
+  const pendingCards = usePendingCardCount(withCards);
+  const badges = withCards ? { ...demoBadges, approvals: role === "admin" ? pendingCards : 0, requests: role === "receptionist" ? pendingCards : 0 } : demoBadges;
   // Plan 36b: sample requests expire on time on every staff screen (no-op when demo mode is off).
   useExpiryTicker();
   const day = clinicDay(useNow()).today;
@@ -58,8 +77,8 @@ export function StaffShell({ role, user, children }: { role: StaffWorkspaceRole;
     href: item.href,
     badge: badges[item.key],
   });
-  const items = phoneTabsFor(role, STAFF_DEMO_MODE).map(toModel);
-  const overflow = overflowFor(role, STAFF_DEMO_MODE).map(toModel);
+  const items = phoneTabsFor(role, STAFF_DEMO_MODE, withCards).map(toModel);
+  const overflow = overflowFor(role, STAFF_DEMO_MODE, withCards).map(toModel);
 
   const topbar = (
     <StaffTopbar
@@ -91,8 +110,8 @@ export function StaffShell({ role, user, children }: { role: StaffWorkspaceRole;
           />
         ) : null}
         {topbar}
-        <View className="flex-1">{children}</View>
-        {chrome === "bottom" ? <StaffBottomNav role={role} /> : null}
+        <KeyboardArea>{children}</KeyboardArea>
+        {chrome === "bottom" ? <StaffBottomNav role={role} withCards={withCards} /> : null}
         {chrome === "floating" ? (
           <FloatingTabBar items={items} overflow={overflow} activeKey={activeKey} label={NAV_LABEL[role]} />
         ) : null}

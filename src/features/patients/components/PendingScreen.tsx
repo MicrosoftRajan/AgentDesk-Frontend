@@ -1,9 +1,9 @@
-import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 
 import { Badge, Button, Icon, Text } from "@/shared/components/ui";
 import type { IconName } from "@/shared/icons/paths";
+import { returnTo } from "@/shared/lib/navigate";
 
 export type PendingScreenProps = {
   icon: IconName;
@@ -33,7 +33,7 @@ export function PendingScreen({ icon, title, description, stage, children }: Pen
           </Text>
         </View>
         {children}
-        <Button title="Back to Overview" variant="secondary" onPress={() => router.replace("/patient")} />
+        <Button title="Back to Overview" variant="secondary" onPress={() => returnTo("/patient")} />
       </View>
     </ScrollView>
   );

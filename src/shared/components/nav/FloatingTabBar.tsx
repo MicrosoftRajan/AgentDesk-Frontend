@@ -1,9 +1,10 @@
-import { router, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { Pressable, View } from "react-native";
 
 import { Icon, Text } from "@/shared/components/ui";
 import { guardedNavigate } from "@/shared/lib/leave-guard";
 import { cn } from "@/shared/lib/cn";
+import { openTab } from "@/shared/lib/navigate";
 
 import { NavMoreMenu } from "./NavMoreMenu";
 import type { NavItemModel } from "./types";
@@ -47,13 +48,13 @@ function BarItem({ item, selected }: { item: NavItemModel; selected: boolean }) 
       accessibilityLabel={count > 0 ? `${item.label}, ${count} waiting` : item.label}
       accessibilityState={{ selected }}
       aria-current={selected ? "page" : undefined}
-      onPress={() => guardedNavigate(() => router.push(item.href as Href))}
+      onPress={() => guardedNavigate(() => openTab(item.href as Href))}
       className={cn(
         "h-16 min-w-22 items-center justify-center gap-1 rounded-xl px-4 web:transition-colors web:focus-visible:outline-2 web:focus-visible:outline-accent",
         selected ? "bg-accent-soft" : "web:hover:bg-surface-secondary active:bg-surface-secondary",
       )}
     >
-      <Icon name={item.icon} size="lg" tone={selected ? "accent" : "secondary"} />
+      <Icon name={item.icon} size="lg" tone={selected ? "accent" : "secondary"} faded={!selected} />
       <Text variant="caption" tone={selected ? "accent" : "secondary"} numberOfLines={1} className={selected ? "font-inter-semibold" : "font-inter-medium"}>
         {item.label}
       </Text>

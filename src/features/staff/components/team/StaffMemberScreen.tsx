@@ -98,7 +98,7 @@ function MemberBody({ member, onChanged }: { member: StaffMember; onChanged: () 
         <Card tone="outline" padding="md" className="gap-3">
           <Text variant="label">Waiting for them to set a password</Text>
           <Text variant="body-sm" tone="secondary">
-            They can't sign in until they open the invitation email. Links last 72 hours; sending a new one cancels the old one.
+            They can&apos;t sign in until they open the invitation email. Links last 72 hours; sending a new one cancels the old one.
           </Text>
           <View className="flex-row">
             <Button

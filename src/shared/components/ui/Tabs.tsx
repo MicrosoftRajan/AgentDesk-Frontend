@@ -9,7 +9,7 @@ export type TabOption<T extends string> = { label: string; value: T };
 export type TabsProps<T extends string> = {
   /** null: nothing selected yet (e.g. a required choice in a form). */
   value: T | null;
-  options: ReadonlyArray<TabOption<T>>;
+  options: readonly TabOption<T>[];
   onChange: (value: T) => void;
   /** Screen reader name for the group, e.g. "Appointment filter". */
   accessibilityLabel: string;

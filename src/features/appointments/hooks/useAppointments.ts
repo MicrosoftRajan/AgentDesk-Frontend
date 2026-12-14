@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { toRemoteError, useRemoteData, type Remote, type RemoteError } from "@/shared/hooks/useRemoteData";
+import { usePullTarget } from "@/shared/hooks/usePullToRefresh";
+import { useScreenReturn } from "@/shared/hooks/useScreenReturn";
 import { clinicNow } from "@/features/patients/lib/clinic-time";
-import { createCoalescer } from "@/shared/live/coalesce";
+import { createCoalescer, type Coalescer } from "@/shared/live/coalesce";
 import { useLiveEvent } from "@/shared/live/LiveProvider";
 import { LIVE_COALESCE_MS } from "@/shared/live/protocol";
 
@@ -103,38 +105,53 @@ export function useMyVisits(tab: VisitTab): VisitsState {
   const [totalPages, setTotalPages] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const run = useRef(0);
+  /* Plan 77: a fresh tag per tab. Until a load for this tag settles, the tab shows loading, in the
+  same render as the switch (no setState inside the effect), exactly as before. */
+  const tag = useMemo(() => ({ tab }), [tab]);
+  const [settledFor, setSettledFor] = useState<object | null>(null);
 
-  const fetchPages = useCallback(
-    async (upTo: number, background: boolean) => {
+  // Every state update here happens after the request settles, never synchronously.
+  const requestPages = useCallback(
+    (upTo: number, background: boolean): Promise<void> => {
       const id = ++run.current;
-      if (!background) setStatus("loading");
-      try {
-        const now = new Date();
-        const today = clinicNow(now).date;
-        const pages = await Promise.all(
-          Array.from({ length: upTo }, (_, i) => listMyAppointments(visitQuery(tab, today, i + 1))),
-        );
-        if (id !== run.current) return;
-        const all = pages.flatMap((p) => p.appointments);
-        setItems(tab === "upcoming" ? upcomingOnly(all, now) : pastOnly(all, now));
-        setTotalPages(pages[0]?.pagination.totalPages ?? 1);
-        setPage(upTo);
-        setError(null);
-        setStatus("ready");
-      } catch (e) {
-        if (id !== run.current) return;
-        if (!background) {
-          setError(toRemoteError(e));
-          setStatus("error");
-        }
-      }
+      const now = new Date();
+      const today = clinicNow(now).date;
+      return Promise.all(Array.from({ length: upTo }, (_, i) => listMyAppointments(visitQuery(tab, today, i + 1)))).then(
+        (pages) => {
+          if (id !== run.current) return;
+          const all = pages.flatMap((p) => p.appointments);
+          setItems(tab === "upcoming" ? upcomingOnly(all, now) : pastOnly(all, now));
+          setTotalPages(pages[0]?.pagination.totalPages ?? 1);
+          setPage(upTo);
+          setError(null);
+          setStatus("ready");
+          setSettledFor(tag);
+        },
+        (e: unknown) => {
+          if (id !== run.current) return;
+          if (!background) {
+            setError(toRemoteError(e));
+            setStatus("error");
+            setSettledFor(tag);
+          }
+        },
+      );
     },
-    [tab],
+    [tab, tag],
+  );
+
+  // Retry, refresh, load more and live events: called from events, so showing loading first is fine.
+  const fetchPages = useCallback(
+    (upTo: number, background: boolean) => {
+      if (!background) setStatus("loading");
+      return requestPages(upTo, background);
+    },
+    [requestPages],
   );
 
   useEffect(() => {
-    void fetchPages(1, false);
-  }, [fetchPages]);
+    void requestPages(1, false);
+  }, [requestPages]);
 
   const pageRef = useRef(page);
   useEffect(() => {
@@ -145,11 +162,22 @@ export function useMyVisits(tab: VisitTab): VisitsState {
   useEffect(() => {
     refetchRef.current = () => void fetchPages(pageRef.current, true);
   }, [fetchPages]);
-  const [coalescer] = useState(() => createCoalescer(() => refetchRef.current(), LIVE_COALESCE_MS));
-  useEffect(() => () => coalescer.cancel(), [coalescer]);
-  const onLive = useCallback(() => coalescer.trigger(), [coalescer]);
+  // Made in an effect, so render never touches the ref it calls through (plan 77).
+  const coalescer = useRef<Coalescer | null>(null);
+  useEffect(() => {
+    const created = createCoalescer(() => refetchRef.current(), LIVE_COALESCE_MS);
+    coalescer.current = created;
+    return () => {
+      created.cancel();
+      coalescer.current = null;
+    };
+  }, []);
+  const onLive = useCallback(() => coalescer.current?.trigger(), []);
   useLiveEvent("appointment.changed", onLive);
   useLiveEvent("connected", onLive);
+  // Phones: catch up when the user comes back to this screen (plan 68).
+  useScreenReturn(onLive);
+  usePullTarget(useCallback(() => fetchPages(page, true), [fetchPages, page]));
 
   const loadMore = useCallback(() => {
     if (loadingMore || page >= totalPages) return;
@@ -158,7 +186,7 @@ export function useMyVisits(tab: VisitTab): VisitsState {
   }, [fetchPages, loadingMore, page, totalPages]);
 
   return {
-    status,
+    status: settledFor === tag ? status : "loading",
     items,
     error,
     hasMore: page < totalPages,

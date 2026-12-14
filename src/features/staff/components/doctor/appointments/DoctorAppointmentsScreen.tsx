@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
 import { Badge, Button, Card, Chip, Icon, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
+import { updateFilters } from "@/shared/lib/navigate";
 
 import { formatDay, formatVisit } from "../../../../patients/lib/clinic-time";
 import { BREAKPOINTS, layoutFor } from "../../../../patients/lib/layout";
@@ -32,6 +34,7 @@ import { SampleVisitsBanner } from "./SampleVisitsBanner";
  * In development demo mode a separate, labelled "Sample visits" section follows the real list.
  */
 export function DoctorAppointmentsScreen() {
+  const pull = usePullToRefresh();
   const params = useLocalSearchParams();
   const filters = doctorFilters(params);
   const { width } = useWindowDimensions();
@@ -46,11 +49,11 @@ export function DoctorAppointmentsScreen() {
       .filter((e): e is [string, string] => e[1] !== undefined)
       .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
       .join("&");
-    router.replace(doctorPaths.appointments(qs));
+    updateFilters(doctorPaths.appointments(qs));
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader title="Appointments" description="Your visits, in India time. Changes are made by the front desk." />
 
       <Card tone="outline" padding="lg" className="gap-5">
@@ -100,7 +103,7 @@ export function DoctorAppointmentsScreen() {
         <SectionBody
           section={list}
           isEmpty={(d) => d.appointments.length === 0}
-          empty={{ icon: "calendar", title: "No appointments match", description: "Try another date range or clear a filter." }}
+          empty={{ icon: "appointment", title: "No appointments match", description: "Try another date range or clear a filter." }}
           skeleton={<AppointmentRowsSkeleton wide={wide} showDoctor={false} rows={6} />}
         >
           {(d) => (
@@ -147,10 +150,15 @@ export function DoctorAppointmentsScreen() {
 function PatientChip({ patientId, onClear }: { patientId: string; onClear: () => void }) {
   const [name, setName] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let current = true;
+  // Plan 77: a different patient starts empty, reset while rendering; the effect only looks the name up.
+  const [prevPatientId, setPrevPatientId] = useState(patientId);
+  if (patientId !== prevPatientId) {
+    setPrevPatientId(patientId);
     setName(null);
     setFailed(false);
+  }
+  useEffect(() => {
+    let current = true;
     getPatientName(patientId)
       .then((p) => current && setName(p.fullName))
       .catch(() => current && setFailed(true));

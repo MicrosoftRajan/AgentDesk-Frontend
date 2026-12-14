@@ -89,7 +89,7 @@ export function DoctorNotificationsScreen() {
 
       <Card tone="outline" padding="none">
         {rows.length === 0 ? (
-          <EmptyState icon="bell" title={filter === "unread" ? "No unread notifications" : "No notifications"} description="New ones appear here." />
+          <EmptyState icon="bell-empty" title={filter === "unread" ? "No unread notifications" : "No notifications"} description="New ones appear here." />
         ) : (
           <View accessibilityRole="list">
             {rows.map((n, i) => (

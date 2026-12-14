@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Avatar, Badge, Button, Card, EmptyState, Icon, Text, useToast } from "@/shared/components/ui";
+import { Avatar, Badge, Button, Card, EmptyState, Icon, keyboardScroll, Text, useToast } from "@/shared/components/ui";
 import type { IconName } from "@/shared/icons/paths";
 import { cn } from "@/shared/lib/cn";
 
@@ -106,7 +106,7 @@ function PatientDetails({ role, patient: p, pad }: { role: FrontDeskRole; patien
         <SectionBody
           section={visits}
           isEmpty={(d) => d.appointments.length === 0}
-          empty={{ icon: "calendar", title: "No visits yet", description: "Book the first visit for this patient." }}
+          empty={{ icon: "appointment", title: "No visits yet", description: "Book the first visit for this patient." }}
           skeleton={<AppointmentRowsSkeleton wide={wide} label="Loading visits" />}
         >
           {(d) => (
@@ -177,7 +177,7 @@ function EditPatient({
   const back = () => router.replace(staffPaths.patient(role, patient.id));
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={pad} keyboardShouldPersistTaps="handled">
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={pad} keyboardShouldPersistTaps="handled">
       <PageHeader title="Edit patient" description={patient.fullName} />
       <Card tone="outline" padding="lg">
         <PatientDetailsForm

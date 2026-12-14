@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
@@ -50,11 +50,21 @@ export function PatientAiSummary({
   const latest = useRef(0);
   // Held in a ref so a caller passing a new function each render doesn't trigger new requests.
   const loaderRef = useRef(loadSummary);
-  loaderRef.current = loadSummary;
+  // Plan 77: updated after every commit (not during render); layout effects run before the load effect below.
+  useLayoutEffect(() => {
+    loaderRef.current = loadSummary;
+  });
 
-  const load = useCallback(() => {
-    const ticket = ++latest.current;
+  // Plan 77: a different patient shows loading while rendering; the effect below only requests.
+  const [prevPatientId, setPrevPatientId] = useState(patientId);
+  if (patientId !== prevPatientId) {
+    setPrevPatientId(patientId);
     setState({ status: "loading" });
+  }
+
+  // Every state update here happens after the request settles, never synchronously.
+  const request = useCallback(() => {
+    const ticket = ++latest.current;
     (loaderRef.current ?? requestPatientSummary)(patientId).then(
       (data) => {
         if (latest.current === ticket) setState({ status: "ready", data });
@@ -67,12 +77,18 @@ export function PatientAiSummary({
     );
   }, [patientId]);
 
+  // Try again and Regenerate: show loading, then request.
+  const load = useCallback(() => {
+    setState({ status: "loading" });
+    request();
+  }, [request]);
+
   useEffect(() => {
-    load();
+    request();
     return () => {
       latest.current += 1; // ignore a reply that arrives after the panel closes
     };
-  }, [load]);
+  }, [request]);
 
   return (
     <Card tone="outline" padding="none" className="min-w-0" accessibilityLabel={title}>
@@ -113,7 +129,7 @@ function Ready({ data, onRegenerate }: { data: PatientSummaryResponse; onRegener
       <View className="flex-row items-start gap-2 rounded-lg bg-warning-soft p-3 native:corner-squircle">
         <Icon name="info" size="sm" tone="warning" />
         <Text variant="body-sm" className="min-w-0 flex-1">
-          {notice}. It doesn't diagnose or prescribe.
+          {notice}. It doesn&apos;t diagnose or prescribe.
         </Text>
       </View>
 

@@ -28,13 +28,13 @@ export type PatientHref =
   | "/patient/settings";
 
 export const patientNav: readonly PatientNavItem[] = [
-  { key: "overview", label: "Overview", icon: "overview", href: "/patient", group: "main", tab: "Home" },
+  { key: "overview", label: "Overview", icon: "home", href: "/patient", group: "main", tab: "Home" },
   { key: "doctors", label: "Find Doctors", icon: "doctor", href: "/patient/doctors", group: "main", tab: "Doctors" },
   { key: "assistant", label: "AI Assistant", icon: "ai", href: "/patient/assistant", group: "main", tab: "AI" },
   {
     key: "appointments",
     label: "Appointments",
-    icon: "calendar",
+    icon: "appointment",
     href: "/patient/appointments",
     group: "main",
     tab: "Visits",

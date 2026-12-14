@@ -6,6 +6,7 @@ import { cn } from "@/shared/lib/cn";
 
 import { IconButton } from "./IconButton";
 import { Icon } from "./Icon";
+import { KeyboardOverlay, useSheetKeyboardScroll } from "./KeyboardArea";
 import { sheetIn } from "./motion-presets";
 import { Text } from "./Text";
 
@@ -25,9 +26,10 @@ export type BottomSheetProps = {
  * Closes on backdrop tap, the close button, or the Android back button.
  */
 export function BottomSheet({ visible, onClose, title, children, footer, className }: BottomSheetProps) {
+  const scroll = useSheetKeyboardScroll();
   return (
     <RNModal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <View className="flex-1 justify-end">
+      <KeyboardOverlay className="flex-1 justify-end">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close sheet"
@@ -60,12 +62,12 @@ export function BottomSheet({ visible, onClose, title, children, footer, classNa
               onPress={onClose}
             />
           </View>
-          <ScrollView className="shrink" contentContainerClassName="gap-3 px-5 pb-4" keyboardShouldPersistTaps="handled">
+          <ScrollView ref={scroll} className="shrink" contentContainerClassName="gap-3 px-5 pb-4" keyboardShouldPersistTaps="handled">
             {children}
           </ScrollView>
           {footer ? <View className="gap-3 border-t border-border px-5 pt-4 pb-2">{footer}</View> : null}
         </Animated.View>
-      </View>
+      </KeyboardOverlay>
     </RNModal>
   );
 }
