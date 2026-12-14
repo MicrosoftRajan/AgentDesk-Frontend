@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { toRemoteError, useRemoteData, type Remote, type RemoteError } from "@/shared/hooks/useRemoteData";
+import { usePullTarget } from "@/shared/hooks/usePullToRefresh";
+import { useScreenReturn } from "@/shared/hooks/useScreenReturn";
 import { clinicNow } from "@/features/patients/lib/clinic-time";
 import { createCoalescer } from "@/shared/live/coalesce";
 import { useLiveEvent } from "@/shared/live/LiveProvider";
@@ -150,6 +152,9 @@ export function useMyVisits(tab: VisitTab): VisitsState {
   const onLive = useCallback(() => coalescer.trigger(), [coalescer]);
   useLiveEvent("appointment.changed", onLive);
   useLiveEvent("connected", onLive);
+  // Phones: catch up when the user comes back to this screen (plan 68).
+  useScreenReturn(onLive);
+  usePullTarget(useCallback(() => fetchPages(page, true), [fetchPages, page]));
 
   const loadMore = useCallback(() => {
     if (loadingMore || page >= totalPages) return;

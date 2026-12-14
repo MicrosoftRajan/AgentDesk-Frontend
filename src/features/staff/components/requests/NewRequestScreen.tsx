@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Button, Card, Chip, EmptyState, Icon, Modal, Text, Textarea, useToast } from "@/shared/components/ui";
+import { Button, Card, Chip, EmptyState, Icon, keyboardScroll, Modal, Text, Textarea, useToast } from "@/shared/components/ui";
 import type { Remote } from "@/shared/hooks/useRemoteData";
 import { cn } from "@/shared/lib/cn";
 
@@ -19,7 +19,7 @@ import { useActor, useStaffDemoState } from "../../hooks/useStaffDemo";
 import { refusalMessage } from "../../lib/approvals";
 import { eligibleVisits, REASON_MAX, requestSummary, rescheduleSlots } from "../../lib/requests";
 import { staffPaths } from "../../paths";
-import { ApprovalsUnavailable } from "../approvals/ApprovalsScreen";
+import { ApprovalsUnavailable } from "../approvals/ApprovalsView";
 import { SampleApprovalsBanner } from "../approvals/SampleApprovalsBanner";
 import { PageHeader } from "../PageHeader";
 import { VisitPicker } from "./VisitPicker";
@@ -98,7 +98,7 @@ export function NewRequestScreen({ visitId: initialVisit, kind: initialKind }: {
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[880px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={cn("mx-auto w-full max-w-[880px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="New request"
         description="Ask an admin to cancel a visit or move it to another time. Nothing changes until an admin approves."
@@ -140,7 +140,7 @@ export function NewRequestScreen({ visitId: initialVisit, kind: initialKind }: {
               <VisitPicker items={eligible} today={today} onPick={chooseVisit} />
             ) : (
               <EmptyState
-                icon="calendar"
+                icon="appointment"
                 title="No visits to change"
                 description="Every sample visit has started, been cancelled, or already has a request waiting."
               />

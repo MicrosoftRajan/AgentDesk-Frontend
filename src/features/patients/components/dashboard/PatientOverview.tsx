@@ -5,8 +5,10 @@ import { ScrollView, View, useWindowDimensions } from "react-native";
 import type { AuthUser } from "@/shared/api/auth";
 
 import { CancelAppointmentDialog } from "@/features/appointments/components/CancelAppointmentDialog";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 
 import type { AppointmentView, DoctorView } from "../../api/types";
+import { usePatientAiOpen } from "@/features/patients/assistant/status";
 import { useClinicDoctors, useRecentActivity, useUpcomingAppointment } from "../../hooks/useDashboardData";
 import { clinicNow, formatLongDate, greeting } from "../../lib/clinic-time";
 import { firstName, layoutFor } from "../../lib/layout";
@@ -66,6 +68,7 @@ const quickActions: QuickAction[] = [
  * and gets its data as props. All data is the signed-in patient's own, from the API.
  */
 export function PatientOverview({ user }: { user: AuthUser }) {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const layout = layoutFor(width);
   const compact = layout.nav === "tabs";
@@ -106,7 +109,9 @@ export function PatientOverview({ user }: { user: AuthUser }) {
     </View>
   );
   const quick = <QuickActionGrid actions={quickActions} columns={layout.quickColumns} />;
-  const ai = <AgentDeskAISection onOpen={go.assistant} />;
+  // Plan 70g: "Coming soon" goes only while the live patient assistant is open.
+  const aiLive = usePatientAiOpen();
+  const ai = <AgentDeskAISection onOpen={go.assistant} live={aiLive} />;
   const activityList = (
     <View className="gap-2">
       <DemoBadge />
@@ -118,6 +123,7 @@ export function PatientOverview({ user }: { user: AuthUser }) {
     <>
       <ScrollView
         className="flex-1"
+        refreshControl={pull}
         contentContainerClassName={compact ? "gap-8 px-5 pb-8 pt-5" : "gap-10 px-8 pb-10 pt-8"}
       >
         {layout.columns === 2 ? (

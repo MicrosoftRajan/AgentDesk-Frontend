@@ -79,6 +79,14 @@ From a phone browser on the same Wi-Fi (plan 64), replace `192.168.1.7` with the
 
 `EXPO_PUBLIC_API_URL` is baked in when the image is built: Docker does not read `frontend/.env`. Rebuild after changing the IP or any frontend code. This is plain HTTP on the home network, for testing only.
 
+The two AI assistants are off in the Docker web build unless you turn them on (plan 73):
+
+```bash
+WEB_AI_ASSISTANT=1 WEB_PATIENT_AI=1 docker compose up -d --build
+```
+
+`WEB_AI_ASSISTANT` turns on the staff Ask AI assistant and `WEB_PATIENT_AI` the patient assistant. Each can be set alone. The server still decides through `GET /ai/status`: the patient assistant also needs `AI_PATIENT_ASSISTANT=1` in `backend/.env`, and both need `COHERE_API_KEY` there.
+
 The app scheme is `agentdesk`, set in `app.json`. Email links from the API open `agentdesk://...` when `FRONTEND_URL` is unset on the server.
 
 ## Check it

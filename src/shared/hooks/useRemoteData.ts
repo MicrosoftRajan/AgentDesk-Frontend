@@ -5,6 +5,9 @@ import { createCoalescer } from "@/shared/live/coalesce";
 import { useLiveEvent } from "@/shared/live/LiveProvider";
 import { LIVE_COALESCE_MS } from "@/shared/live/protocol";
 
+import { usePullTarget } from "./usePullToRefresh";
+import { useScreenReturn } from "./useScreenReturn";
+
 export type RemoteErrorKind = "offline" | "needsProfile" | "signedOut" | "server";
 
 export type RemoteError = { kind: RemoteErrorKind; message: string; /** The server's error code, when there is one. */ code?: string };
@@ -48,7 +51,7 @@ export function useRemoteData<T>(load: () => Promise<T>, options: { live?: boole
     const id = ++run.current;
     if (background) setRefreshing(true);
     else setState({ status: "loading", data: null, error: null });
-    loadRef
+    return loadRef
       .current()
       .then((data) => {
         if (id === run.current) setState({ status: "ready", data, error: null });
@@ -67,20 +70,23 @@ export function useRemoteData<T>(load: () => Promise<T>, options: { live?: boole
   // memoize their loader with useCallback, so this does not refetch on every render.
   useEffect(() => {
     loadRef.current = load;
-    fetchNow(false);
+    void fetchNow(false);
   }, [load, fetchNow]);
 
   const live = options.live ?? false;
-  const [coalescer] = useState(() => createCoalescer(() => fetchNow(true), LIVE_COALESCE_MS));
+  const [coalescer] = useState(() => createCoalescer(() => void fetchNow(true), LIVE_COALESCE_MS));
   useEffect(() => () => coalescer.cancel(), [coalescer]);
   const onLive = useCallback(() => {
     if (live) coalescer.trigger();
   }, [live, coalescer]);
   useLiveEvent("appointment.changed", onLive);
   useLiveEvent("connected", onLive);
+  // Phones: catch up when the user comes back to this screen (plan 68).
+  useScreenReturn(coalescer.trigger);
+  usePullTarget(useCallback(() => fetchNow(true), [fetchNow]));
 
-  const reload = useCallback(() => fetchNow(false), [fetchNow]);
-  const refresh = useCallback(() => fetchNow(true), [fetchNow]);
+  const reload = useCallback(() => void fetchNow(false), [fetchNow]);
+  const refresh = useCallback(() => void fetchNow(true), [fetchNow]);
 
   return { ...state, reload, refresh, refreshing } as Remote<T>;
 }

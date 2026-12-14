@@ -46,7 +46,7 @@ export function StaffAppointmentScreen({ role, id, reschedule }: { role: FrontDe
       <ScrollView contentContainerClassName={pad}>
         {appointment.error.code === "APPOINTMENT_NOT_FOUND" ? (
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="Appointment not found"
             description="It may have been removed."
             action={<Button title="All appointments" size="md" onPress={() => router.replace(staffPaths.appointments(role))} />}
@@ -69,7 +69,7 @@ export function StaffAppointmentScreen({ role, id, reschedule }: { role: FrontDe
       return (
         <ScrollView contentContainerClassName={pad}>
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="This appointment can't be moved"
             description="Only a scheduled appointment that hasn't started can be rescheduled."
             action={<Button title="View appointment" size="md" onPress={() => router.replace(staffPaths.appointment(role, id))} />}

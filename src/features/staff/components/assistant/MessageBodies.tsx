@@ -6,13 +6,18 @@ import { Badge, Button, Chip, Icon, Text, Textarea } from "@/shared/components/u
 import { cn } from "@/shared/lib/cn";
 
 import { clinicNow } from "../../../patients/lib/clinic-time";
-import { previewStillFree, type AssistantEvent, type Choice, type PatientCard, type Preview } from "../../assistant/engine";
 import { dayLabel, timeLabel } from "../../assistant/replies";
-import type { Slot, StaffRole } from "../../demo/types";
+import {
+  PANEL_REASON_MAX,
+  type AssistantEvent,
+  type Choice,
+  type PatientCard,
+  type PreviewView,
+  type ViewSlot,
+} from "../../assistant/view-model";
 import { useNow } from "../../hooks/useNow";
-import { useStaffDemoState } from "../../hooks/useStaffDemo";
 import { KIND_LABELS } from "../../lib/approvals";
-import { REASON_MAX } from "../../lib/requests";
+import type { FrontDeskRole } from "../../nav";
 import { staffPaths } from "../../paths";
 
 /* The pieces inside AgentDesk AI replies (plan 36d). Buttons work only on the latest question
@@ -21,7 +26,7 @@ import { staffPaths } from "../../paths";
 type Dispatch = (event: AssistantEvent) => void;
 
 /** Translucent card over the assistant's animated gradient; text keeps its normal contrast. */
-const GLASS_CARD = "rounded-lg border border-border bg-surface/90 native:corner-squircle";
+const GLASS_CARD = "rounded-xl border border-border bg-surface/90 native:corner-squircle";
 
 export function ChoiceList({ messageId, choices, active, dispatch }: { messageId: string; choices: Choice[]; active: boolean; dispatch: Dispatch }) {
   if (choices.length === 0) return null;
@@ -51,7 +56,7 @@ export function SlotSuggestions({
   messageId: string;
   doctorId: string;
   date: string;
-  slots: Slot[];
+  slots: ViewSlot[];
   active: boolean;
   dispatch: Dispatch;
 }) {
@@ -124,12 +129,23 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ActionPreview({ messageId, preview, active, dispatch }: { messageId: string; preview: Preview; active: boolean; dispatch: Dispatch }) {
-  const state = useStaffDemoState();
+export function ActionPreview({
+  messageId,
+  preview,
+  active,
+  free,
+  dispatch,
+}: {
+  messageId: string;
+  preview: PreviewView;
+  active: boolean;
+  /** Whether the time is still free, from the mount (the sample store's check). null: no badge. */
+  free: boolean | null;
+  dispatch: Dispatch;
+}) {
   const now = useNow(30_000);
   const today = clinicNow(now).date;
   const [reason, setReason] = useState(preview.reason ?? "");
-  const free = state ? previewStillFree(state, preview, now) : null;
   const when = (s: { date: string; startTime: string }) => `${dayLabel("en", s.date, today)} · ${timeLabel(s.startTime)}`;
 
   return (
@@ -151,7 +167,7 @@ export function ActionPreview({ messageId, preview, active, dispatch }: { messag
             label="Reason (optional)"
             value={reason}
             onChangeText={setReason}
-            maxLength={REASON_MAX}
+            maxLength={PANEL_REASON_MAX}
             showCount
             autoComplete="off"
           />
@@ -171,7 +187,7 @@ export function ActionPreview({ messageId, preview, active, dispatch }: { messag
   );
 }
 
-export function SubmittedCard({ requestId, role, onOpen }: { requestId: string; role: StaffRole; onOpen?: () => void }) {
+export function SubmittedCard({ requestId, role, onOpen }: { requestId: string; role: FrontDeskRole; onOpen?: () => void }) {
   return (
     <View className="flex-row flex-wrap items-center gap-2">
       <Badge label="Pending approval" tone="warning" />

@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Avatar, Button, Card, Icon, Text, useToast } from "@/shared/components/ui";
+import { Avatar, Button, Card, Icon, keyboardScroll, Text, useToast } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
 
 import { SlotBooking } from "../../../appointments/components/SlotBooking";
@@ -61,7 +61,7 @@ export function BookAppointmentScreen({
   }, [patientId]);
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[880px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={cn("mx-auto w-full max-w-[880px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="Book appointment"
         description="Times are India time and come straight from the doctor's schedule."

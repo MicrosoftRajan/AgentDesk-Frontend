@@ -1,15 +1,18 @@
-import { Slot, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { ActivityIndicator } from "react-native";
 
 import { useRoleGuard } from "@/shared/auth/guard";
+import { WorkspaceOutlet } from "@/shared/components/nav";
 import { Screen } from "@/shared/components/ui";
 
-import type { FrontDeskRole } from "../nav";
+import { AI_ASSISTANT_SWITCH } from "../ai-switch";
+import { navFor, type FrontDeskRole } from "../nav";
 import { parseApprovalFilter } from "../lib/approvals";
 import { parseChangeRequestStatus } from "../lib/change-requests";
 import { parseRequestKind } from "../lib/requests";
 import { ApprovalDetailScreen } from "./approvals/ApprovalDetailScreen";
 import { ApprovalsScreen } from "./approvals/ApprovalsScreen";
+import { LiveApprovalDetailScreen, LiveApprovalsScreen, LiveMyRequestsScreen } from "./approvals/LiveApprovalsScreen";
 import { AppointmentsScreen } from "./appointments/AppointmentsScreen";
 import { ChangeRequestDetailScreen } from "./change-requests/ChangeRequestDetailScreen";
 import { ChangeRequestsScreen } from "./change-requests/ChangeRequestsScreen";
@@ -34,6 +37,7 @@ the app shows; the server checks the token and role on every request and is the 
 
 /* Stable one-role lists, so the guard's effect does not re-run on every render. */
 const ONLY = { admin: ["admin"], receptionist: ["receptionist"] } as const;
+const TABS = { admin: navFor("admin", true).map((i) => i.href), receptionist: navFor("receptionist", true).map((i) => i.href) };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Waiting() {
@@ -49,7 +53,7 @@ export function FrontDeskLayout({ role }: { role: FrontDeskRole }) {
   if (!user) return <Waiting />;
   return (
     <StaffShell role={role} user={user}>
-      <Slot />
+      <WorkspaceOutlet ground="canvas-subtle" home={`/staff/${role}`} tabs={TABS[role]} />
     </StaffShell>
   );
 }
@@ -116,16 +120,22 @@ export function FrontDeskDoctor({ role }: { role: FrontDeskRole }) {
 }
 
 /* Approval Center routes (plan 36b). Admin only: they live under app/staff/admin/, whose layout admits
-only admins. Sample data in development demo mode; otherwise the screens say the backend is needed. */
+only admins. Sample data in development demo mode. Plan 70e: with the app switch on (and demo mode
+off), real approval cards; otherwise the screens say the feature isn't available. */
 
 export function FrontDeskApprovals() {
   const { status } = useLocalSearchParams<{ status?: string }>();
-  return <ApprovalsScreen filter={parseApprovalFilter(status)} />;
+  const filter = parseApprovalFilter(status);
+  return AI_ASSISTANT_SWITCH ? <LiveApprovalsScreen filter={filter} /> : <ApprovalsScreen filter={filter} />;
 }
 
 export function FrontDeskApproval() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <ApprovalDetailScreen key={String(id)} id={String(id)} />;
+  return AI_ASSISTANT_SWITCH ? (
+    <LiveApprovalDetailScreen key={String(id)} id={String(id)} role="admin" />
+  ) : (
+    <ApprovalDetailScreen key={String(id)} id={String(id)} />
+  );
 }
 
 /* Visit change routes (plan 55c), admin only: they live under app/staff/admin/, whose layout admits
@@ -144,13 +154,16 @@ export function AdminVisitChange() {
 }
 
 /* Receptionist request routes (plan 36c). They live under app/staff/receptionist/, whose layout admits
-only receptionists. Sample data in development demo mode; each receptionist sees only their own requests. */
+only receptionists. Sample data in development demo mode; each receptionist sees only their own requests.
+Plan 70e: with the app switch on, their own real cards (the server scopes them). The manual "New
+request" form stays demo-only (70e Q1): real cards come only from AgentDesk AI. */
 
 const SAMPLE_ID = /^[a-z0-9-]{1,40}$/;
 
 export function FrontDeskRequests() {
   const { status } = useLocalSearchParams<{ status?: string }>();
-  return <MyRequestsScreen filter={parseApprovalFilter(status)} />;
+  const filter = parseApprovalFilter(status);
+  return AI_ASSISTANT_SWITCH ? <LiveMyRequestsScreen filter={filter} /> : <MyRequestsScreen filter={filter} />;
 }
 
 export function FrontDeskNewRequest() {
@@ -161,7 +174,11 @@ export function FrontDeskNewRequest() {
 
 export function FrontDeskRequest() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  return <ApprovalDetailScreen key={String(id)} id={String(id)} role="receptionist" />;
+  return AI_ASSISTANT_SWITCH ? (
+    <LiveApprovalDetailScreen key={String(id)} id={String(id)} role="receptionist" />
+  ) : (
+    <ApprovalDetailScreen key={String(id)} id={String(id)} role="receptionist" />
+  );
 }
 
 /* Staff accounts (plan 40). Admin only: these render inside the admin FrontDeskLayout, which admits

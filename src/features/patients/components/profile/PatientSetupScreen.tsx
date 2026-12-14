@@ -1,9 +1,9 @@
-import { router } from "expo-router";
 import { ScrollView, View } from "react-native";
 
 import type { AuthUser } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 import { Logo, Text, useToast } from "@/shared/components/ui";
+import { returnTo } from "@/shared/lib/navigate";
 
 import { createOwnPatient } from "../../api/profile";
 import { initialValues } from "../../lib/patient-form";
@@ -43,7 +43,7 @@ export function PatientSetupScreen({ user }: { user: AuthUser }) {
           tone="light"
           initial={initialValues(user)}
           submitLabel="Save and continue"
-          secondaryAction={{ label: "Not now", onPress: () => router.replace("/patient") }}
+          secondaryAction={{ label: "Not now", onPress: () => returnTo("/patient") }}
           onSubmit={async (details) => {
             try {
               await createOwnPatient(details);
@@ -52,7 +52,7 @@ export function PatientSetupScreen({ user }: { user: AuthUser }) {
               if (!(error instanceof ApiError && error.code === "PATIENT_EXISTS")) throw error;
               toast({ message: "Your profile was already set up" });
             }
-            router.replace("/patient");
+            returnTo("/patient");
           }}
         />
       </View>

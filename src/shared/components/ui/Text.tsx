@@ -61,10 +61,15 @@ export type TextProps = RNTextProps & {
   className?: string;
 };
 
-export function Text({ variant = "body", tone, className, ...props }: TextProps) {
+/* Plan 72 F5 (native only; the website uses Text.web.tsx, the v1.0 file): Android adds font padding
+above every line, which pushes text off the centre line of the icons beside it. iOS ignores this prop. */
+const NO_FONT_PADDING = { includeFontPadding: false } as const;
+
+export function Text({ variant = "body", tone, className, style, ...props }: TextProps) {
   return (
     <RNText
       className={cn(variants[variant], tones[tone ?? defaultTones[variant]], className)}
+      style={[NO_FONT_PADDING, style]}
       {...props}
     />
   );

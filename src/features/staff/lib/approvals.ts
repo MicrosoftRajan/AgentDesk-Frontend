@@ -60,9 +60,11 @@ export type RequestView = {
   id: string;
   kind: RequestKind;
   status: RequestStatus;
-  patient: { id: string; fullName: string; dateOfBirth: string } | null;
+  /** dateOfBirth is null for a real card (plan 70e): the card carries the name only. */
+  patient: { id: string; fullName: string; dateOfBirth: string | null } | null;
   doctor: { id: string; fullName: string; specialization: string } | null;
-  original: { date: string; startTime: string; endTime: string; status: string } | null;
+  /** endTime and status are null for a real card (plan 70e), which carries the visit's time only. */
+  original: { date: string; startTime: string; endTime: string | null; status: string | null } | null;
   requested: { date: string; startTime: string } | null;
   reason: string | null;
   note: string | null;

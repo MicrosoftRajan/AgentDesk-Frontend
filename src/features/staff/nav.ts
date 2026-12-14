@@ -48,7 +48,7 @@ export type StaffNavItem = {
 export const staffNav = {
   admin: [
     { key: "dashboard", label: "Dashboard", icon: "overview", href: "/staff/admin", group: "overview" },
-    { key: "appointments", label: "Appointments", icon: "calendar", href: "/staff/admin/appointments", group: "clinic" },
+    { key: "appointments", label: "Appointments", icon: "appointment", href: "/staff/admin/appointments", group: "clinic" },
     { key: "patients", label: "Patients", icon: "users", href: "/staff/admin/patients", group: "clinic" },
     { key: "doctors", label: "Doctors", icon: "doctor", href: "/staff/admin/doctors", group: "clinic" },
     /* Plan 40: staff accounts. Not a phone tab (the bar holds at most five); on phones it's in the profile menu. */
@@ -58,7 +58,7 @@ export const staffNav = {
   ],
   receptionist: [
     { key: "dashboard", label: "Dashboard", icon: "overview", href: "/staff/receptionist", group: "overview" },
-    { key: "appointments", label: "Appointments", icon: "calendar", href: "/staff/receptionist/appointments", group: "clinic" },
+    { key: "appointments", label: "Appointments", icon: "appointment", href: "/staff/receptionist/appointments", group: "clinic" },
     { key: "patients", label: "Patients", icon: "users", href: "/staff/receptionist/patients", group: "clinic" },
     { key: "doctors", label: "Doctors", icon: "doctor", href: "/staff/receptionist/doctors", group: "clinic" },
   ],
@@ -66,7 +66,7 @@ export const staffNav = {
   front-desk items (booking, registration, doctor directory) and no admin items, ever (tested). */
   doctor: [
     { key: "overview", label: "Overview", icon: "overview", href: "/staff/doctor", group: "overview" },
-    { key: "appointments", label: "Appointments", icon: "calendar", href: "/staff/doctor/appointments", group: "clinic" },
+    { key: "appointments", label: "Appointments", icon: "appointment", href: "/staff/doctor/appointments", group: "clinic" },
     { key: "patients", label: "Patients", icon: "users", href: "/staff/doctor/patients", group: "clinic" },
     { key: "schedule", label: "Schedule", icon: "clock", href: "/staff/doctor/schedule", group: "clinic" },
     /* Plan 55c: the doctor's own "can't attend" requests. Not a phone tab; reached from a visit too. */
@@ -108,30 +108,42 @@ export const NAV_GROUPS: Record<StaffWorkspaceRole, readonly { key: StaffNavGrou
   ],
 };
 
-/** The role's nav items. `withDemo` (default false) adds the demo-only items after the built ones. */
-export function navFor(role: StaffWorkspaceRole, withDemo = false): readonly StaffNavItem[] {
-  return withDemo ? [...staffNav[role], ...demoNav[role]] : staffNav[role];
+/** Plan 70e: the approval screens on real cards (`/api/v1/ai/actions`). Shown when the app switch is on
+and the server reports cards available; in demo mode `demoNav` already lists the same items. */
+export const cardNav = {
+  admin: [demoNav.admin[0]],
+  receptionist: [demoNav.receptionist[0]],
+  doctor: [],
+} as const satisfies Record<StaffWorkspaceRole, readonly StaffNavItem[]>;
+
+/**
+ * The role's nav items. `withDemo` (default false) adds the demo-only items after the built ones.
+ * `withCards` (plan 70e) adds the real approval screens when demo mode is off.
+ */
+export function navFor(role: StaffWorkspaceRole, withDemo = false, withCards = false): readonly StaffNavItem[] {
+  if (withDemo) return [...staffNav[role], ...demoNav[role]];
+  return withCards ? [...staffNav[role], ...cardNav[role]] : staffNav[role];
 }
 
 /** The nav item a path belongs to: exact match for the dashboard, prefix match for the rest. */
-export function activeStaffItem(role: StaffWorkspaceRole, pathname: string, withDemo = false): StaffNavItem | undefined {
+export function activeStaffItem(role: StaffWorkspaceRole, pathname: string, withDemo = false, withCards = false): StaffNavItem | undefined {
   const path = pathname.replace(/\/+$/, "") || "/";
-  const items = navFor(role, withDemo);
+  const items = navFor(role, withDemo, withCards);
   const home = items[0];
   if (home && path === home.href) return home;
   return items.find((item) => item !== home && (path === item.href || path.startsWith(`${item.href}/`)));
 }
 
 /** The phone tab bar's items: the role's items without `phoneTab: false`. */
-export function phoneTabsFor(role: StaffWorkspaceRole, withDemo = false): readonly StaffNavItem[] {
-  return navFor(role, withDemo).filter((item) => item.phoneTab !== false);
+export function phoneTabsFor(role: StaffWorkspaceRole, withDemo = false, withCards = false): readonly StaffNavItem[] {
+  return navFor(role, withDemo, withCards).filter((item) => item.phoneTab !== false);
 }
 
 /** Plan 52: the role's items that are not phone tabs. The tablet bar and desktop navbar list them under "More". */
-export function overflowFor(role: StaffWorkspaceRole, withDemo = false): readonly StaffNavItem[] {
-  return navFor(role, withDemo).filter((item) => item.phoneTab === false);
+export function overflowFor(role: StaffWorkspaceRole, withDemo = false, withCards = false): readonly StaffNavItem[] {
+  return navFor(role, withDemo, withCards).filter((item) => item.phoneTab === false);
 }
 
-export function staffPageTitle(role: StaffWorkspaceRole, pathname: string, withDemo = false): string {
-  return activeStaffItem(role, pathname, withDemo)?.label ?? "Dashboard";
+export function staffPageTitle(role: StaffWorkspaceRole, pathname: string, withDemo = false, withCards = false): string {
+  return activeStaffItem(role, pathname, withDemo, withCards)?.label ?? "Dashboard";
 }

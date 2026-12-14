@@ -89,7 +89,7 @@ export function ConsultationPanel({
         <SectionBody
           section={visits}
           isEmpty={(d) => d.appointments.filter((v) => v.id !== appointmentId).length === 0}
-          empty={{ icon: "calendar", title: "No earlier visits", description: "This is their first visit with you." }}
+          empty={{ icon: "appointment", title: "No earlier visits", description: "This is their first visit with you." }}
           skeleton={<VisitRowsSkeleton label="Loading recent visits" />}
         >
           {(d) => <VisitRows rows={d.appointments.filter((v) => v.id !== appointmentId).slice(0, RECENT_VISITS)} today={today} onOpen={openVisit} />}

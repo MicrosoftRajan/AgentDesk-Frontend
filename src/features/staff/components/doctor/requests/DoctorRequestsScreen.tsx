@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { Button, Chip, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { layoutFor } from "../../../../patients/lib/layout";
@@ -21,6 +22,7 @@ import { RequestRowsSkeleton } from "../../skeletons/ListRowsSkeleton";
  * here; a new one starts from a visit. Refreshes live.
  */
 export function DoctorRequestsScreen({ initialStatus }: { initialStatus: ChangeRequestStatus | null }) {
+  const pull = usePullToRefresh();
   const phone = layoutFor(useWindowDimensions().width).nav === "tabs";
   const [status, setStatus] = useState<ChangeRequestStatus | null>(initialStatus);
   const [page, setPage] = useState(1);
@@ -33,7 +35,7 @@ export function DoctorRequestsScreen({ initialStatus }: { initialStatus: ChangeR
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1080px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1080px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="My requests"
         description="Visits you can't attend. An admin proposes another doctor or time, and the patient decides."

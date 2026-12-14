@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
-import { Avatar, Badge, Button, Card, EmptyState, Icon, Modal, Text, useToast } from "@/shared/components/ui";
+import { Avatar, Badge, Button, Card, EmptyState, Icon, keyboardScroll, Modal, Text, useToast } from "@/shared/components/ui";
 import type { Remote } from "@/shared/hooks/useRemoteData";
 import type { IconName } from "@/shared/icons/paths";
 import { cn } from "@/shared/lib/cn";
@@ -67,7 +67,7 @@ export function SampleVisitScreen({ id, reschedule }: { id: string; reschedule: 
     return (
       <ScrollView contentContainerClassName={pad}>
         <EmptyState
-          icon="calendar"
+          icon="appointment"
           title="Sample visit not found"
           description="Sample visits exist only in development demo mode, and reset when the app reloads."
           action={<Button title="All appointments" size="md" onPress={() => router.replace(doctorPaths.appointments())} />}
@@ -100,7 +100,7 @@ export function SampleVisitScreen({ id, reschedule }: { id: string; reschedule: 
       return (
         <ScrollView contentContainerClassName={pad}>
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="This sample visit can't be moved"
             description="Only a scheduled visit that hasn't started can be rescheduled."
             action={<Button title="View sample visit" size="md" onPress={() => router.replace(doctorPaths.sampleVisit(id))} />}
@@ -190,7 +190,7 @@ export function SampleVisitScreen({ id, reschedule }: { id: string; reschedule: 
   };
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={pad}>
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={pad}>
       <PageHeader
         title="Sample visit"
         actions={

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
-import { Avatar, Button, Card, EmptyState, Icon, Modal, Text, useToast } from "@/shared/components/ui";
+import { Avatar, Button, Card, EmptyState, Icon, keyboardScroll, Modal, Text, useToast } from "@/shared/components/ui";
 import type { IconName } from "@/shared/icons/paths";
 import { cn } from "@/shared/lib/cn";
 
@@ -93,7 +93,7 @@ export function DoctorAppointmentScreen({ id }: { id: string }) {
       <ScrollView contentContainerClassName={pad}>
         {appointment.error.code === "APPOINTMENT_NOT_FOUND" ? (
           <EmptyState
-            icon="calendar"
+            icon="appointment"
             title="Appointment not found"
             description="It isn't one of your appointments, or it was removed."
             action={<Button title="All appointments" size="md" onPress={() => router.replace(doctorPaths.appointments())} />}
@@ -112,7 +112,7 @@ export function DoctorAppointmentScreen({ id }: { id: string }) {
   const phase = consultationPhase(a, today);
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={pad}>
+    <ScrollView className="flex-1" {...keyboardScroll} contentContainerClassName={pad}>
       <PageHeader title="Appointment" actions={back} />
 
       <Card tone="outline" padding="lg" className="gap-5">

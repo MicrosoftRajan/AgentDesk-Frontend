@@ -29,3 +29,8 @@ export function aiLogoA11y(accessibilityLabel?: string) {
         "aria-hidden": true,
       });
 }
+
+/* Web only. The player's engine is served from our own `public/` folder, not the default public CDN. The
+file name carries the @lottiefiles/dotlottie-web version: copy the new file when that package
+is upgraded (plan 47). */
+export const DOTLOTTIE_WASM_URL = "/lottie/dotlottie-player-0.44.0.wasm";

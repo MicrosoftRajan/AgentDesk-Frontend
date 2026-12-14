@@ -1,4 +1,4 @@
-import { router, type Href } from "expo-router";
+import type { Href } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -7,6 +7,7 @@ import { SoonBadge } from "@/shared/components/shell/SoonBadge";
 import { Icon, Text } from "@/shared/components/ui";
 import { guardedNavigate } from "@/shared/lib/leave-guard";
 import { cn } from "@/shared/lib/cn";
+import { openTab } from "@/shared/lib/navigate";
 
 import { usePillTone } from "./pillTone";
 import type { NavItemModel } from "./types";
@@ -30,7 +31,7 @@ export function NavMoreMenu({ items, activeKey, variant }: NavMoreMenuProps) {
   const close = () => setOpen(false);
   const go = (href: string) => {
     close();
-    guardedNavigate(() => router.push(href as Href));
+    guardedNavigate(() => openTab(href as Href));
   };
   const a11yLabel = waiting ? "More, items waiting" : "More";
 

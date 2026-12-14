@@ -80,7 +80,7 @@ export function TodayScheduleSection({
       <SectionBody
         section={section}
         isEmpty={(d) => d.rows.length === 0}
-        empty={{ icon: "calendar", title: "No visits today", description: "Bookings for today will appear here." }}
+        empty={{ icon: "appointment", title: "No visits today", description: "Bookings for today will appear here." }}
         skeleton={<AppointmentRowsSkeleton wide={wide} showDoctor={showDoctor} chevron={!!onOpen} label="Loading today's schedule" />}
       >
         {(d) => (
@@ -125,7 +125,7 @@ export function NextAppointmentSection({ today, later, now, day, onOpen, showDoc
           if (!next) {
             return (
               <EmptyState
-                icon="calendar"
+                icon="appointment"
                 title="No upcoming appointments"
                 description="The next scheduled visit will appear here."
                 className="py-8"
@@ -271,7 +271,7 @@ function StatusBars({ section }: { section: Section<DayAppointments> }) {
       <SectionBody
         section={section}
         isEmpty={(d) => d.total === 0}
-        empty={{ icon: "calendar", title: "Nothing booked today" }}
+        empty={{ icon: "appointment", title: "Nothing booked today" }}
         skeletonLines={5}
       >
         {(d) => {

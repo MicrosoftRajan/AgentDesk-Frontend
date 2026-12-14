@@ -11,7 +11,7 @@ export function IconsSection({ onLayout }: { onLayout?: (e: LayoutChangeEvent) =
   return (
     <Section
       title="Icons"
-      description={`${iconNames.length} icons from react-native-vector-icons. Hidden from screen readers unless given an accessibilityLabel.`}
+      description={`${iconNames.length} icons: full-colour art (plan 67) or a MaterialCommunityIcons glyph. Status tones and filled accents always use the glyph. Hidden from screen readers unless given an accessibilityLabel.`}
       onLayout={onLayout}
     >
       <Card padding="sm">

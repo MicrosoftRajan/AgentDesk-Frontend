@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
-import { Button, Card, Input, Select, Text, useToast } from "@/shared/components/ui";
+import { Button, Card, Input, keyboardScroll, Select, Text, useToast } from "@/shared/components/ui";
 import { toRemoteError } from "@/shared/hooks/useRemoteData";
 import { cn } from "@/shared/lib/cn";
 
@@ -78,6 +78,7 @@ export function AddStaffScreen() {
   return (
     <ScrollView
       className="flex-1"
+      {...keyboardScroll}
       contentContainerClassName={cn("mx-auto w-full max-w-[760px] gap-6 pb-safe", phone ? "p-4" : "p-8")}
       keyboardShouldPersistTaps="handled"
     >

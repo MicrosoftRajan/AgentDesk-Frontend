@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 
 import { Avatar, Badge, Button, Chip, Icon, Text } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { BREAKPOINTS, formatFee, layoutFor } from "../../../patients/lib/layout";
@@ -28,6 +29,7 @@ const SORTS: { value: DoctorSort; label: string }[] = [
  * listed but can't open them (the server hides an inactive doctor's profile from non-admins).
  */
 export function DoctorsScreen({ role }: { role: FrontDeskRole }) {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const phone = layoutFor(width).nav === "tabs";
   const wide = width >= BREAKPOINTS.desktop;
@@ -40,7 +42,7 @@ export function DoctorsScreen({ role }: { role: FrontDeskRole }) {
   const canOpen = (d: DoctorView) => d.isActive || role === "admin";
 
   return (
-    <ScrollView className="flex-1" contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
+    <ScrollView className="flex-1" refreshControl={pull} contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", phone ? "p-4" : "p-8")}>
       <PageHeader
         title="Doctors"
         description={

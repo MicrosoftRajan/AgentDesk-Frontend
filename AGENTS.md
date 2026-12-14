@@ -15,6 +15,8 @@ The project policy is the root [`../AGENTS.md`](../AGENTS.md). It covers how to 
 - Keep demo functionality separate from production functionality.
 - Never describe demo-only features as backend-integrated.
 - New features must follow the approved design system.
+- **Plan 69 paused (2026-12-14, plan 72):** native phones keep the v1.0 website look. Native-only code (`X.tsx` / `X.web.tsx` pairs) is allowed only for compatibility and phone-size layout, never for a new look, and the website must stay identical. The plan 69 phone home stays in `phone/`, unused. See `prompts/72-native-parity.md`.
+- **Exception (plan 71, approved 2026-12-13):** the two AI assistant surfaces (the staff full-screen Ask AI layer and the live `/patient/assistant` screen) may be redesigned on every platform, following `prompts/71-ai-assistant-redesign.md`. Every other screen, `tokens.json` and the shared `ui/` library stay frozen.
 
 Reference: [`docs/08-frontend-v1.md`](../docs/08-frontend-v1.md).
 

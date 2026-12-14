@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import type { AuthUser } from "@/shared/api/auth";
 import { FloatingTabBar, PillNavbar, type NavItemModel } from "@/shared/components/nav";
+import { KeyboardArea } from "@/shared/components/ui";
 
 import { useNavChrome } from "../../lib/useNavChrome";
 import { activeNavItem, pageTitle, patientOverflow, patientTabs, type PatientNavItem } from "../../nav";
@@ -38,7 +39,7 @@ export function PatientShell({ user, children }: { user: AuthUser; children: Rea
       <View className="flex-1 flex-row bg-canvas">
         <View className="min-w-0 flex-1">
           <PatientDashboardHeader title={title} user={user} compact />
-          <View className="flex-1">{children}</View>
+          <KeyboardArea>{children}</KeyboardArea>
           <PatientBottomNavigation />
         </View>
       </View>
@@ -49,7 +50,7 @@ export function PatientShell({ user, children }: { user: AuthUser; children: Rea
     return (
       <View className="flex-1 bg-canvas">
         <PatientDashboardHeader title={title} user={user} compact={false} showLogo />
-        <View className="flex-1">{children}</View>
+        <KeyboardArea>{children}</KeyboardArea>
         <FloatingTabBar items={barItems} overflow={moreItems} activeKey={activeKey} label="Patient navigation" />
       </View>
     );
@@ -66,7 +67,7 @@ export function PatientShell({ user, children }: { user: AuthUser; children: Rea
         right={<ProfileMenu user={user} trigger="pill" />}
       />
       <PatientDashboardHeader title={title} user={user} compact={false} showProfile={false} />
-      <View className="flex-1">{children}</View>
+      <KeyboardArea>{children}</KeyboardArea>
     </View>
   );
 }

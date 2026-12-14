@@ -59,7 +59,7 @@ export function DoctorDirectoryCard({
         )}
       >
         <Avatar name={doctor.fullName} src={doctor.avatarUrl ?? undefined} size="lg" />
-        <Text variant="h4" tone={tone} numberOfLines={1} className="mt-3 w-full text-center">
+        <Text variant="h4" tone={tone} numberOfLines={2 /* plan 72 F3: phones only; the website keeps 1 */} className="mt-3 w-full text-center">
           {doctor.fullName}
         </Text>
         <Text variant="body-sm" tone={selected ? "onAccent" : "secondary"} numberOfLines={1} className={cn("w-full text-center", selected && "opacity-90")}>

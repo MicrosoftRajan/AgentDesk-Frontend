@@ -4,6 +4,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import type { AuthUser } from "@/shared/api/auth";
 import { Button } from "@/shared/components/ui";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { cn } from "@/shared/lib/cn";
 
 import { formatLongDate } from "../../patients/lib/clinic-time";
@@ -31,6 +32,7 @@ role picks its own numbers and sections. Every value is from the API. Sections w
 (trends, audit activity, waiting queue, check-ins, clinic name) are left out, not faked. */
 
 export function StaffDashboardScreen({ role, user }: { role: FrontDeskRole; user: AuthUser }) {
+  const pull = usePullToRefresh();
   const { width } = useWindowDimensions();
   const layout = layoutFor(width);
   const twoColumns = layout.columns === 2;
@@ -49,11 +51,11 @@ export function StaffDashboardScreen({ role, user }: { role: FrontDeskRole; user
       ? [
           <StatCard key="patients" label="Total patients" icon="users" stat={statOf(patients, (d) => d.total)} />,
           <StatCard key="doctors" label="Total doctors" icon="doctor" stat={statOf(doctors, (d) => d.total)} />,
-          <StatCard key="today" label="Today's appointments" icon="calendar" stat={todayCount} />,
+          <StatCard key="today" label="Today's appointments" icon="appointment" stat={todayCount} />,
           <StatCard key="pending" label="Pending" icon="clock" hint="Scheduled, not started yet" stat={pending} />,
         ]
       : [
-          <StatCard key="today" label="Today's appointments" icon="calendar" stat={todayCount} />,
+          <StatCard key="today" label="Today's appointments" icon="appointment" stat={todayCount} />,
           <StatCard key="pending" label="Pending" icon="clock" hint="Scheduled, not started yet" stat={pending} />,
           <StatCard
             key="completed"
@@ -95,6 +97,7 @@ export function StaffDashboardScreen({ role, user }: { role: FrontDeskRole; user
   return (
     <ScrollView
       className="flex-1"
+      refreshControl={pull}
       contentContainerClassName={cn("mx-auto w-full max-w-[1280px] gap-6 pb-safe", layout.nav === "tabs" ? "p-4" : "p-8")}
     >
       <View className={cn("gap-4", layout.nav !== "tabs" && "flex-row items-end")}>

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { toRemoteError, type RemoteState } from "@/shared/hooks/useRemoteData";
+import { usePullTarget } from "@/shared/hooks/usePullToRefresh";
+import { useScreenReturn } from "@/shared/hooks/useScreenReturn";
 import { useLiveEvent } from "@/shared/live/LiveProvider";
 
 import { createSectionRunner } from "../lib/section-runner";
@@ -105,6 +107,9 @@ export function useSections<L extends Loaders>(
   useLiveEvent("appointment.changed", onAppointment);
   useLiveEvent("prescriptions.changed", onPrescription);
   useLiveEvent("connected", onReconnect);
+  // Phones: catch up when the user comes back to this screen (plan 68).
+  useScreenReturn(onReconnect);
+  usePullTarget(useCallback(() => load(keys, true), [load, keys]));
 
   const sections = useMemo(() => {
     const out: Record<string, Section<unknown>> = {};

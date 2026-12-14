@@ -4,6 +4,7 @@ import Animated from "react-native-reanimated";
 
 import { cn } from "@/shared/lib/cn";
 
+import { dialogFit, KeyboardOverlay } from "./KeyboardArea";
 import { dialogIn } from "./motion-presets";
 import { Text } from "./Text";
 
@@ -37,7 +38,7 @@ export function Modal({
 }: ModalProps) {
   return (
     <RNModal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <View className="flex-1 items-center justify-center px-5">
+      <KeyboardOverlay className="flex-1 items-center justify-center px-5">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close dialog"
@@ -47,6 +48,7 @@ export function Modal({
         />
         <Animated.View
           entering={dialogIn}
+          style={dialogFit}
           accessibilityViewIsModal
           aria-modal
           role="dialog"
@@ -69,7 +71,7 @@ export function Modal({
           {children}
           {actions ? <View className="flex-row justify-end gap-3 pt-2">{actions}</View> : null}
         </Animated.View>
-      </View>
+      </KeyboardOverlay>
     </RNModal>
   );
 }

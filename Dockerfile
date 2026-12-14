@@ -21,12 +21,22 @@ RUN npm ci -w frontend --include-workspace-root=false \
 COPY frontend/ frontend/
 ARG EXPO_PUBLIC_API_URL
 ENV EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL
+# Plan 73: the two AI assistant switches, off unless the build passes "1".
+ARG EXPO_PUBLIC_AI_ASSISTANT=0
+ARG EXPO_PUBLIC_PATIENT_AI=0
+ENV EXPO_PUBLIC_AI_ASSISTANT=$EXPO_PUBLIC_AI_ASSISTANT
+ENV EXPO_PUBLIC_PATIENT_AI=$EXPO_PUBLIC_PATIENT_AI
 WORKDIR /app/frontend
 RUN npx expo export --platform web
 
 # Stage 2: serve it
 FROM node:26-slim
 ENV NODE_ENV=production PORT=8081
+# Plan 73: the server render bundle reads the AI switches at run time, so give it the same values as the client build.
+ARG EXPO_PUBLIC_AI_ASSISTANT=0
+ARG EXPO_PUBLIC_PATIENT_AI=0
+ENV EXPO_PUBLIC_AI_ASSISTANT=$EXPO_PUBLIC_AI_ASSISTANT
+ENV EXPO_PUBLIC_PATIENT_AI=$EXPO_PUBLIC_PATIENT_AI
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY backend/package.json backend/
