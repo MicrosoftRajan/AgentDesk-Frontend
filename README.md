@@ -52,7 +52,7 @@ From the repository root, `npm run dev:frontend` does the same thing.
 | `npm run android` | Android emulator |
 | `npm run web` | Browser at `http://localhost:8081` |
 
-The API allows browser calls only from `http://localhost:8081` and `http://127.0.0.1:8081`, plus any origins in `EXTRA_WEB_ORIGINS` on the server (plan 64). A web tab on any other origin or port is blocked by CORS.
+The API allows browser calls only from the origins in `CORS_ALLOWED_ORIGINS` on the server (plan 75). Locally that is `http://localhost:8081` and `http://127.0.0.1:8081`. A web tab on any other origin or port is blocked by CORS. Native apps send no `Origin` and are not affected.
 
 ### Run the web app with Docker
 
@@ -66,16 +66,16 @@ docker compose up -d --build
 
 Open `http://localhost:8081`.
 
-From a phone browser on the same Wi-Fi (plan 64), replace `192.168.1.7` with the Mac's IP (`ipconfig getifaddr en0`):
+From a phone browser on the same Wi-Fi (plan 64), replace `<mac-lan-ip>` with the Mac's IP (`ipconfig getifaddr en0`):
 
-1. In `backend/.env`: `EXTRA_WEB_ORIGINS=http://192.168.1.7:8081`
+1. In your local `backend/.env` only, add the phone's origin to the list: `CORS_ALLOWED_ORIGINS=http://localhost:8081,http://127.0.0.1:8081,http://<mac-lan-ip>:8081`
 2. Build with that API address:
 
    ```bash
-   WEB_API_URL=http://192.168.1.7:3000 docker compose up -d --build
+   WEB_API_URL=http://<mac-lan-ip>:3000 docker compose up -d --build
    ```
 
-3. On the phone, open `http://192.168.1.7:8081`.
+3. On the phone, open `http://<mac-lan-ip>:8081`.
 
 `EXPO_PUBLIC_API_URL` is baked in when the image is built: Docker does not read `frontend/.env`. Rebuild after changing the IP or any frontend code. This is plain HTTP on the home network, for testing only.
 
