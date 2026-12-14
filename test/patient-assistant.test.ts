@@ -24,7 +24,7 @@ const draftReply = (draft: ServerDraft = BOOK): ServerReply => ({ kind: "draft",
 const COMMITTED: ServerReply = { kind: "answer", language: "en", message: "Done. Your appointment with Anita Rao on Fri, 27 Nov at 11:00 is saved." };
 
 function harness(opts: { committed?: (id: string, body: { version: number; appointmentId: string }) => Promise<{ reply: ServerReply; version: number }> } = {}) {
-  const calls: Array<[string, unknown]> = [];
+  const calls: [string, unknown][] = [];
   let version = 0;
   const replies: ServerReply[] = [];
   const api: ConversationApi = {

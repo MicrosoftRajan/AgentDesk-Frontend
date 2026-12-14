@@ -61,7 +61,7 @@ export function DoctorBookingScreen({ doctorId, intent }: { doctorId: string; in
             </View>
           ) : (
             <Text variant="body" tone="secondary">
-              This doctor isn't taking bookings right now.
+              This doctor isn&apos;t taking bookings right now.
             </Text>
           )}
         </>

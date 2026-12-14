@@ -179,7 +179,7 @@ function VisitPrescription({ appointmentId, today }: { appointmentId: string; to
         <SectionError error={prescription.error} onRetry={prescription.reload} />
       ) : prescription.data === null ? (
         <Text variant="body-sm" tone="secondary">
-          Your doctor hasn't saved a prescription for this visit.
+          Your doctor hasn&apos;t saved a prescription for this visit.
         </Text>
       ) : (
         <MedicineRows medicines={prescription.data.medicines} />

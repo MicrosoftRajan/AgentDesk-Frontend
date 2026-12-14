@@ -133,7 +133,7 @@ export function NewRequestScreen({ visitId: initialVisit, kind: initialKind }: {
           <Card tone="outline" padding="none">
             {visitId ? (
               <Text variant="body-sm" tone="danger" className="px-5 pt-4">
-                That visit can't be changed now. Pick another one.
+                That visit can&apos;t be changed now. Pick another one.
               </Text>
             ) : null}
             {eligible.length > 0 ? (

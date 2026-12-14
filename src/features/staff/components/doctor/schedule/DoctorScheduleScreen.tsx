@@ -36,7 +36,7 @@ export function DoctorScheduleScreen() {
       <View className="flex-row items-start gap-3">
         <Icon name="info" tone="secondary" />
         <Text variant="body-sm" tone="secondary" className="flex-1">
-          Your hours and days off are set by the clinic and can't be changed here yet. Days off aren't listed separately: on a day
+          Your hours and days off are set by the clinic and can&apos;t be changed here yet. Days off aren&apos;t listed separately: on a day
           off, the calendar shows no free times.
         </Text>
       </View>
@@ -68,7 +68,7 @@ export function DoctorScheduleScreen() {
                 <SectionCard title="Weekly hours" subtitle="Repeats every week · India time" refreshing={own.refreshing}>
                   {schedule.days.length === 0 ? (
                     <Text variant="body-sm" tone="secondary" className="p-5">
-                      No weekly hours are set, so patients can't book you yet.
+                      No weekly hours are set, so patients can&apos;t book you yet.
                     </Text>
                   ) : (
                     <WeeklyHoursList days={schedule.days} />

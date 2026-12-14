@@ -4,6 +4,7 @@ static checks that the assistant stays isolated (demo-guarded, no fixtures, no A
 storage, no logging). */
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { describe, it } from "node:test";
 
@@ -32,7 +33,8 @@ describe("full-screen assistant layer", () => {
     assert.match(mount, /pb-safe pt-safe/);
     assert.match(mount, /accessibilityViewIsModal role="dialog" aria-modal aria-label="AgentDesk AI"/);
     // Escape on the web comes from react-native-web's Modal, which calls onRequestClose.
-    const webModal = readFileSync(join(import.meta.dirname, "../../node_modules/react-native-web/dist/exports/Modal/ModalContent.js"), "utf8");
+    // Plan 76: resolve the package wherever npm installed it (no root workspace any more).
+    const webModal = readFileSync(createRequire(import.meta.url).resolve("react-native-web/dist/exports/Modal/ModalContent.js"), "utf8");
     assert.match(webModal, /e\.key === 'Escape'[\s\S]*onRequestClose\(\)/);
     assert.match(mount, /onRequestClose=\{onClose\}/);
   });

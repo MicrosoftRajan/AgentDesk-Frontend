@@ -28,6 +28,7 @@ type SecureStore = {
 const isWeb = Platform.OS === "web";
 
 /* Native only. SecureStore does not support web, so it is never loaded there. */
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- plan 77: a conditional require keeps SecureStore out of the web build.
 const secure: SecureStore | null = isWeb ? null : (require("expo-secure-store") as SecureStore);
 
 let cached: string | null = null;

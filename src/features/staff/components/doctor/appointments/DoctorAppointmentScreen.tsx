@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ScrollView, View, useWindowDimensions } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
@@ -45,11 +45,13 @@ export function DoctorAppointmentScreen({ id }: { id: string }) {
   const pad = cn("mx-auto w-full max-w-[880px] gap-6 pb-safe", phone ? "p-4" : "p-8");
   const [draft, setDraft] = useState<PrescriptionDraft>(null);
   const [notesDraft, setNotesDraft] = useState<NotesDraft>(null);
-  // A different visit starts with no draft.
-  useEffect(() => {
+  // A different visit starts with no draft (reset while rendering, plan 77).
+  const [prevId, setPrevId] = useState(id);
+  if (id !== prevId) {
+    setPrevId(id);
     setDraft(null);
     setNotesDraft(null);
-  }, [id]);
+  }
   const dirty = draftDirty(draft) || notesDirty(notesDraft);
   const guard = useLeaveGuard(dirty);
   const discardDrafts = () => {

@@ -5,7 +5,7 @@ server stays the authority. No imports beyond types, so `node --test` can run it
 export type StaffRole = "admin" | "receptionist" | "doctor";
 export type SwitchableRole = "admin" | "receptionist";
 
-export const STAFF_ROLE_OPTIONS: ReadonlyArray<{ label: string; value: StaffRole }> = [
+export const STAFF_ROLE_OPTIONS: readonly { label: string; value: StaffRole }[] = [
   { label: "Receptionist", value: "receptionist" },
   { label: "Doctor", value: "doctor" },
   { label: "Admin", value: "admin" },

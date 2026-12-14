@@ -63,7 +63,7 @@ export function SampleConsultation({
         <View className="gap-1 rounded-lg bg-canvas-subtle p-4 native:corner-squircle">
           <Text variant="caption">Medical notes</Text>
           <Text variant="body-sm" tone="secondary">
-            Sample patients have no medical notes. On a real visit, the patient's notes appear here and you can edit them.
+            Sample patients have no medical notes. On a real visit, the patient&apos;s notes appear here and you can edit them.
           </Text>
         </View>
       </Card>

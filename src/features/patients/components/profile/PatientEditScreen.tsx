@@ -34,7 +34,7 @@ export function PatientEditScreen() {
       ) : patient.data === null ? (
         <View className="gap-4">
           <Text variant="body" tone="secondary">
-            There's no patient profile to edit yet.
+            There&apos;s no patient profile to edit yet.
           </Text>
           <Button title="Set up profile" onPress={() => router.replace("/patient/setup")} />
         </View>

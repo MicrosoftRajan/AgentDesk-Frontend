@@ -38,10 +38,15 @@ function usePresence(open: boolean) {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(open);
   const progress = useSharedValue(0);
+  // Opening shows the layer at once. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) setShown(true);
+  }
 
   useEffect(() => {
     if (open) {
-      setShown(true);
       progress.value = withTiming(1, { duration: reduceMotion ? 0 : motion.slow, easing: Easing.bezier(...curves.emphasized) });
       return;
     }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { BottomSheet, Button, IconButton, Icon, Text } from "@/shared/components/ui";
@@ -23,13 +23,15 @@ export function DateRangeSheet({ visible, today, initial, onClose, onApply }: Da
   const [range, setRange] = useState(initial);
   const [month, setMonth] = useState<Month>(monthOf(initial.from ?? today));
 
-  useEffect(() => {
-    if (!visible) return;
-    setRange(initial);
-    setMonth(monthOf(initial.from ?? today));
-    // Reset only when the sheet opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  // Reset only when the sheet opens. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevVisible, setPrevVisible] = useState(visible);
+  if (visible !== prevVisible) {
+    setPrevVisible(visible);
+    if (visible) {
+      setRange(initial);
+      setMonth(monthOf(initial.from ?? today));
+    }
+  }
 
   const { from, to } = range;
   const summary = from

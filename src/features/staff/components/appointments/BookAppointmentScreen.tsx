@@ -42,11 +42,14 @@ export function BookAppointmentScreen({
 
   // Opened from a doctor's page (?doctor=ID&date=…): choose that doctor once, if it is active.
   const doctorList = doctors.status === "ready" ? doctors.data.doctors : null;
-  useEffect(() => {
-    if (!doctorId || !doctorList) return;
-    const match = doctorList.find((x) => x.id === doctorId && x.isActive);
+  // Plan 77: checked while rendering whenever the list or the ID changes (not in an effect). Starts from
+  // "no list seen", so a list that is already there on the first render is checked too.
+  const [seen, setSeen] = useState<{ doctorId: typeof doctorId; list: typeof doctorList } | null>(null);
+  if (!seen || seen.doctorId !== doctorId || seen.list !== doctorList) {
+    setSeen({ doctorId, list: doctorList });
+    const match = doctorId && doctorList ? doctorList.find((x) => x.id === doctorId && x.isActive) : undefined;
     if (match) setDoctor((prev) => prev ?? match);
-  }, [doctorId, doctorList]);
+  }
 
   // Opened from a patient record (?patient=ID): look the patient up by ID for the name only.
   useEffect(() => {

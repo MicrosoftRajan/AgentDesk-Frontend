@@ -119,7 +119,7 @@ describe("live adapter: server replies as panel bodies", () => {
 
 type Call = { op: string; id?: string; body?: unknown };
 
-function fakeServer(script: { send?: Array<ServerReply | Error | (() => Promise<{ reply: ServerReply; version: number }>)>; card?: ServerCard | Error } = {}) {
+function fakeServer(script: { send?: (ServerReply | Error | (() => Promise<{ reply: ServerReply; version: number }>))[]; card?: ServerCard | Error } = {}) {
   const calls: Call[] = [];
   let convo = 0;
   let version = 1;

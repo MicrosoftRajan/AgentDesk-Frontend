@@ -1,14 +1,15 @@
+# Plan 76: built from this folder alone (context ./frontend), with its own lockfile. No backend file is in the context.
+# @agentdesk/design-tokens stays a local workspace (packages/*), so its manifest is copied before npm ci.
+
 # Stage 1: export the web build
 FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY backend/package.json backend/
-COPY frontend/package.json frontend/
-COPY frontend/packages/design-tokens/package.json frontend/packages/design-tokens/
-# The lockfile was made on macOS and lists only the darwin native CSS binaries (npm bug).
+COPY packages/design-tokens/package.json packages/design-tokens/
+# Older lockfiles made on macOS listed only the darwin native CSS binaries (npm bug).
 # Add the Linux ones here, at the lockfile's versions, in a side folder so the locked tree is untouched.
 ARG TARGETARCH
-RUN npm ci -w frontend --include-workspace-root=false \
+RUN npm ci \
  && ARCH=$([ "$TARGETARCH" = "amd64" ] && echo x64 || echo arm64) \
  && mkdir /tmp/native && cd /tmp/native && npm init -y >/dev/null \
  && npm install --no-save --no-audit --no-fund \
@@ -18,7 +19,7 @@ RUN npm ci -w frontend --include-workspace-root=false \
  && mkdir -p /app/node_modules/@tailwindcss \
  && cp -r node_modules/@tailwindcss/oxide-linux-$ARCH-gnu /app/node_modules/@tailwindcss/ \
  && rm -rf /tmp/native
-COPY frontend/ frontend/
+COPY . .
 ARG EXPO_PUBLIC_API_URL
 ENV EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL
 # Plan 73: the two AI assistant switches, off unless the build passes "1".
@@ -26,7 +27,6 @@ ARG EXPO_PUBLIC_AI_ASSISTANT=0
 ARG EXPO_PUBLIC_PATIENT_AI=0
 ENV EXPO_PUBLIC_AI_ASSISTANT=$EXPO_PUBLIC_AI_ASSISTANT
 ENV EXPO_PUBLIC_PATIENT_AI=$EXPO_PUBLIC_PATIENT_AI
-WORKDIR /app/frontend
 RUN npx expo export --platform web
 
 # Stage 2: serve it
@@ -39,13 +39,10 @@ ENV EXPO_PUBLIC_AI_ASSISTANT=$EXPO_PUBLIC_AI_ASSISTANT
 ENV EXPO_PUBLIC_PATIENT_AI=$EXPO_PUBLIC_PATIENT_AI
 WORKDIR /app
 COPY package.json package-lock.json ./
-COPY backend/package.json backend/
-COPY frontend/package.json frontend/
-COPY frontend/packages/design-tokens/package.json frontend/packages/design-tokens/
-RUN npm ci -w frontend --include-workspace-root=false --omit=dev && npm cache clean --force
-COPY --from=build /app/frontend/dist frontend/dist
-COPY frontend/server.js frontend/
-WORKDIR /app/frontend
+COPY packages/design-tokens/package.json packages/design-tokens/
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+COPY server.js ./
 USER node
 EXPOSE 8081
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \

@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { DEFAULT_AVATAR_COUNT, DefaultAvatar } from "@/shared/components/ui";
@@ -22,7 +22,12 @@ export type DoctorPhotoProps = {
  */
 export function DoctorPhoto({ name, src, seed, size, className }: DoctorPhotoProps) {
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  // Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
+  const [prevSrc, setPrevSrc] = useState(src);
+  if (src !== prevSrc) {
+    setPrevSrc(src);
+    setFailed(false);
+  }
   const showImage = Boolean(src) && !failed;
 
   return (

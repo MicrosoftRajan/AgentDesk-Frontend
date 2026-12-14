@@ -78,7 +78,6 @@ export function isDirty(rows: readonly DraftRow[] | null, saved: readonly Medici
   return JSON.stringify(toPayload(rows)) !== JSON.stringify(saved ?? []);
 }
 
-// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
 /** Field errors keyed by row key, then field. Empty object when the draft can be saved. */

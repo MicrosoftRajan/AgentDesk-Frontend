@@ -18,7 +18,7 @@ export const themeOptions: { value: ThemePreference; label: string; icon: IconNa
  */
 export function ThemeSelector({ variant = "menu" }: { variant?: "menu" | "segmented" }) {
   const theme = useTheme();
-  const anchor = useAnchor();
+  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchor();
   const [open, setOpen] = useState(false);
 
   if (variant === "segmented") {
@@ -35,13 +35,13 @@ export function ThemeSelector({ variant = "menu" }: { variant?: "menu" | "segmen
   return (
     <>
       <IconButton
-        ref={anchor.ref}
+        ref={anchorRef}
         accessibilityLabel={`Appearance: ${theme.preference}`}
         variant="ghost"
         icon={<Icon name={theme.resolved === "dark" ? "moon" : "sun"} tone="secondary" />}
-        onPress={() => anchor.measure(() => setOpen(true))}
+        onPress={() => measureAnchor(() => setOpen(true))}
       />
-      <Popover visible={open} onClose={() => setOpen(false)} anchor={anchor.rect} width={200} label="Appearance">
+      <Popover visible={open} onClose={() => setOpen(false)} anchor={anchorRect} width={200} label="Appearance">
         {themeOptions.map((option) => (
           <MenuItem
             key={option.value}

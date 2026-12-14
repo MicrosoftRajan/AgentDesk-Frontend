@@ -150,10 +150,15 @@ export function DoctorAppointmentsScreen() {
 function PatientChip({ patientId, onClear }: { patientId: string; onClear: () => void }) {
   const [name, setName] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let current = true;
+  // Plan 77: a different patient starts empty, reset while rendering; the effect only looks the name up.
+  const [prevPatientId, setPrevPatientId] = useState(patientId);
+  if (patientId !== prevPatientId) {
+    setPrevPatientId(patientId);
     setName(null);
     setFailed(false);
+  }
+  useEffect(() => {
+    let current = true;
     getPatientName(patientId)
       .then((p) => current && setName(p.fullName))
       .catch(() => current && setFailed(true));

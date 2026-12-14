@@ -28,8 +28,13 @@ export function PatientConfirm({ assistant }: { assistant: PatientAssistant }) {
   const [visit, setVisit] = useState<AppointmentView | null>(null);
 
   const appointmentId = plan && plan.mode !== "book" ? plan.appointmentId : null;
-  useEffect(() => {
+  // Plan 77: a new visit starts empty, cleared while rendering (not in the effect); the effect only fetches.
+  const [prevAppointmentId, setPrevAppointmentId] = useState(appointmentId);
+  if (appointmentId !== prevAppointmentId) {
+    setPrevAppointmentId(appointmentId);
     setVisit(null);
+  }
+  useEffect(() => {
     if (!appointmentId) return;
     let live = true;
     getAppointment(appointmentId).then(

@@ -1,0 +1,33 @@
+# Plan 76: allow-list. The build context is ./frontend and only what the web export needs may enter it.
+*
+!package.json
+!package-lock.json
+!app.json
+!metro.config.js
+!postcss.config.mjs
+!tsconfig.json
+!expo-env.d.ts
+!nativewind-env.d.ts
+!server.js
+!src
+!assets
+!public
+!packages
+
+# Never in the image, even if one appears inside an allowed folder.
+**/.env
+**/.env.*
+**/certs
+**/*.pem
+**/*.key
+**/*.crt
+**/*.cer
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.p8
+**/*.mobileprovision
+**/node_modules
+**/dist
+**/.expo
+**/.DS_Store

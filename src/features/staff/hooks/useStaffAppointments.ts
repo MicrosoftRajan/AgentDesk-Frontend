@@ -51,15 +51,18 @@ const SEARCH_DEBOUNCE_MS = 300;
 /** Debounced patient search. Below 2 characters nothing is sent. Only the latest answer is shown. */
 export function usePatientSearch(text: string): PatientSearch {
   const q = text.trim();
-  const [state, setState] = useState<PatientSearch>({ status: "idle", results: [] });
+  const [state, setState] = useState<PatientSearch>(() => (q.length < MIN_SEARCH ? { status: "idle", results: [] } : { status: "loading", results: [] }));
+  // Plan 77: the same idle/loading transitions as before, made while rendering when the query changes (not in the effect).
+  const [prevQ, setPrevQ] = useState(q);
+  if (q !== prevQ) {
+    setPrevQ(q);
+    if (q.length < MIN_SEARCH) setState({ status: "idle", results: [] });
+    else setState((prev) => ({ status: "loading", results: prev.status === "ready" ? prev.results : [] }));
+  }
 
   useEffect(() => {
-    if (q.length < MIN_SEARCH) {
-      setState({ status: "idle", results: [] });
-      return;
-    }
+    if (q.length < MIN_SEARCH) return;
     let current = true;
-    setState((prev) => ({ status: "loading", results: prev.status === "ready" ? prev.results : [] }));
     const timer = setTimeout(() => {
       searchPatients(q)
         .then((page) => {

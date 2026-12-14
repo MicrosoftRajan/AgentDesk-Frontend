@@ -149,7 +149,7 @@ export function StaffAppointmentScreen({ role, id, reschedule }: { role: FrontDe
         </View>
       ) : (
         <Text variant="body-sm" tone="secondary">
-          Only a scheduled appointment that hasn't started can be changed.
+          Only a scheduled appointment that hasn&apos;t started can be changed.
         </Text>
       )}
 

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { ApiError } from "@/shared/api/client";
@@ -51,9 +51,13 @@ export function ConsultationPanel({
   /* The latest known prescription: from the section, or straight from a save's response. The card
   keeps showing it while the section refreshes, so a refresh never blanks the card or flashes the old list. */
   const [latest, setLatest] = useState<VisitPrescription | null>(null);
-  useEffect(() => {
+  // Plan 77: copied while rendering when new ready data arrives (not in an effect).
+  const readyData = prescription.status === "ready" ? prescription.data : null;
+  const [prevReadyData, setPrevReadyData] = useState(readyData);
+  if (readyData !== prevReadyData) {
+    setPrevReadyData(readyData);
     if (prescription.status === "ready") setLatest(prescription.data);
-  }, [prescription.status, prescription.data]);
+  }
 
   const save = async (medicines: SavedPrescription["medicines"]) => {
     try {

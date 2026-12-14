@@ -274,7 +274,7 @@ export function SampleVisitScreen({ id, reschedule }: { id: string; reschedule: 
         </View>
       ) : (
         <Text variant="body-sm" tone="secondary">
-          Only a scheduled visit that hasn't started can be changed.
+          Only a scheduled visit that hasn&apos;t started can be changed.
         </Text>
       )}
 

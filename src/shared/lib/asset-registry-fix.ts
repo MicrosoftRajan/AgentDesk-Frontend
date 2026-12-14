@@ -17,6 +17,7 @@ import ReactNativeForImports, { LogBox } from "react-native";
 /* Metro hands `import` and `require()` two different builds of the stand-in (dist/module and
 dist/commonjs), and neither has AssetRegistry. expo-asset uses `import`, so patch both. A default
 import of a CommonJS module is the module's own exports object (a namespace import would be a copy). */
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- plan 77: require() reaches the CommonJS build, which import cannot (see above).
 const standIns = [ReactNativeForImports, require("react-native")] as unknown as Record<string, unknown>[];
 
 /* React Native's Babel preset appends a "deep imports are deprecated" warning to this file for
@@ -29,6 +30,7 @@ for (const reactNative of new Set(standIns)) {
     Object.defineProperty(reactNative, "AssetRegistry", {
       configurable: true,
       enumerable: true,
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- plan 77: lazy, and Metro needs this literal path.
       get: () => require("react-native/asset-registry"),
     });
   }

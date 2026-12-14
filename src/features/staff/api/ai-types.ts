@@ -1,7 +1,7 @@
 /* Plan 70e: the plan 70d server's AI status and approval-card shapes, as the staff app reads them.
 Types only, shared by the live assistant, the card API and the approval screens. */
 
-export type ServerStatus = { available: boolean; cards?: boolean; languages: Array<"en" | "hi" | "hinglish"> };
+export type ServerStatus = { available: boolean; cards?: boolean; languages: ("en" | "hi" | "hinglish")[] };
 
 export type ServerCardStatus = "pending" | "approved" | "rejected" | "expired";
 

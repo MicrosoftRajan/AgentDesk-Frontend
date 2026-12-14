@@ -12,7 +12,7 @@ This file is how to run and check the app.
 - The API from `backend/`, running, if you want to sign in. The app starts without it and shows its sign-in screen.
 - For native runs: Xcode with an iOS simulator, or Android Studio with an emulator. The web needs only a browser.
 
-Install dependencies from the repository root (`npm install`). This package is the `frontend` workspace. The design tokens are the local package `@agentdesk/design-tokens` in `packages/design-tokens/`.
+Install dependencies in this folder (`npm install`). The frontend has its own `package-lock.json` (plan 76). The design tokens are the local workspace package `@agentdesk/design-tokens` in `packages/design-tokens/`.
 
 ## Configure
 
@@ -57,6 +57,8 @@ The API allows browser calls only from the origins in `CORS_ALLOWED_ORIGINS` on 
 ### Run the web app with Docker
 
 From the repository root (plan 63). This runs the exported **web** build on port 8081. iOS and Android still use `npm start` and Expo Go. Port 8081 is shared, so stop `npm start` first.
+
+The image builds from `frontend/` alone, with its own lockfile (plan 76). No backend file enters it, and `.dockerignore` is an allow-list. `docker compose up -d --build` also starts the backend. To build only the web image, run `docker build -t agentdesk-web ./frontend`.
 
 Mac browser only:
 

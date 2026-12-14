@@ -138,7 +138,7 @@ export function AddStaffScreen() {
               </View>
             </View>
             <Text variant="caption" tone="secondary">
-              Working hours can't be set in the app yet, so a new doctor has no free times until they are added.
+              Working hours can&apos;t be set in the app yet, so a new doctor has no free times until they are added.
             </Text>
           </View>
         ) : null}

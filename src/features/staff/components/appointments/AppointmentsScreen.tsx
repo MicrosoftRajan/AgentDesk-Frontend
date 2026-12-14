@@ -203,10 +203,17 @@ function PatientFilter({ patientId, onChange }: { patientId: string | null; onCh
   const [known, setKnown] = useState<PickedPatient | null>(null);
   const [lookupFailed, setLookupFailed] = useState(false);
 
+  // Plan 77: a new lookup starts without the old failure, cleared while rendering (not in the effect).
+  const lookupKey = `${patientId ?? ""}|${known?.id ?? ""}`;
+  const [prevLookupKey, setPrevLookupKey] = useState(lookupKey);
+  if (lookupKey !== prevLookupKey) {
+    setPrevLookupKey(lookupKey);
+    if (patientId && known?.id !== patientId) setLookupFailed(false);
+  }
+
   useEffect(() => {
     if (!patientId || known?.id === patientId) return;
     let current = true;
-    setLookupFailed(false);
     getPatientName(patientId)
       .then((p) => current && setKnown(p))
       .catch(() => current && setLookupFailed(true));

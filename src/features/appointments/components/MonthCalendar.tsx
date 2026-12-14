@@ -121,7 +121,7 @@ export function MonthCalendar({ doctorId, today, selected, onSelect }: MonthCale
       {availability.status === "error" ? (
         <View className="flex-row items-center justify-between gap-2">
           <Text variant="caption" className="flex-1">
-            Couldn't check which days are free. You can still pick a day.
+            Couldn&apos;t check which days are free. You can still pick a day.
           </Text>
           <Button title="Retry" variant="text" size="sm" onPress={availability.reload} />
         </View>

@@ -44,7 +44,7 @@ npx expo install --fix      # fix incompatible package versions
 Run lint and typecheck before declaring any task done.
 
 > **AgentDesk notes:**
-> - `npx expo lint` can't run yet because ESLint isn't installed, and installing it needs approval. Until then, run `npx tsc --noEmit` and `npm test`, and say in the report that lint was skipped.
+> - `npx expo lint` must pass with 0 errors and 0 warnings (plan 77), along with `npx tsc --noEmit` and `npm test`. Don't switch a rule off to pass. A line-level `eslint-disable` needs a written reason and approval.
 > - Use `npx expo install` to add a package only after the root rule "ask before you add a library" has been followed.
 
 ## Navigation & Routing
