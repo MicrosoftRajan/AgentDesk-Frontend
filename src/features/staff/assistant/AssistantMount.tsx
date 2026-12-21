@@ -30,24 +30,25 @@ export function AssistantLauncher({ open, compact, onPress }: { open: boolean; c
 }
 
 /**
- * Keeps the Modal mounted until the closing fade has finished. Opening shows it at once and
- * fades and scales it in. Reopening mid-close cancels the close, so the layer never vanishes.
- * With Reduce Motion, both happen instantly.
+ * Keeps the Modal mounted until the closing fade has finished. Opening shows it at once (the layer
+ * is visible whenever `open` is true) and fades and scales it in. Reopening mid-close cancels the
+ * close, so the layer never vanishes. With Reduce Motion, both happen instantly.
+ *
+ * 2026-12-21 fix: the layer used to be shown by a state update made while rendering (plan 77). On the
+ * web that update was dropped in the full staff shell (reproduced in Chrome: `open` true, `shown`
+ * false, nothing set it back), so Ask AI did nothing. Visibility now follows `open` directly;
+ * `lingering` only keeps the layer mounted for the closing fade, and is set from animation callbacks.
  */
 function usePresence(open: boolean) {
   const reduceMotion = useReducedMotion();
-  const [shown, setShown] = useState(open);
+  const [lingering, setShown] = useState(open);
   const progress = useSharedValue(0);
-  // Opening shows the layer at once. Plan 77: reset while rendering when the input changes (React’s documented pattern), not in an effect after paint.
-  const [prevOpen, setPrevOpen] = useState(open);
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    if (open) setShown(true);
-  }
 
   useEffect(() => {
     if (open) {
-      progress.value = withTiming(1, { duration: reduceMotion ? 0 : motion.slow, easing: Easing.bezier(...curves.emphasized) });
+      progress.value = withTiming(1, { duration: reduceMotion ? 0 : motion.slow, easing: Easing.bezier(...curves.emphasized) }, (finished) => {
+        if (finished) scheduleOnRN(setShown, true);
+      });
       return;
     }
     progress.value = withTiming(0, { duration: reduceMotion ? 0 : motion.normal, easing: Easing.bezier(...curves.standard) }, (finished) => {
@@ -59,7 +60,7 @@ function usePresence(open: boolean) {
     opacity: progress.value,
     transform: [{ scale: 0.98 + progress.value * 0.02 }],
   }));
-  return { shown, style };
+  return { shown: open || lingering, style };
 }
 
 /** The full-screen layer. Its session hook is mounted for the whole staff session, so closing keeps the conversation. */

@@ -9,6 +9,7 @@ import { AssistantHeader, AssistantNotice } from "@/shared/assistant/visual/Assi
 import { AssistantBubble, AssistantThread, MessageRow, UserBubble } from "@/shared/assistant/visual/AssistantThread";
 import { AssistantWelcome } from "@/shared/assistant/visual/AssistantWelcome";
 import { Composer } from "@/shared/assistant/visual/Composer";
+import { voiceLanguage } from "@/shared/assistant/voice/voice-model";
 
 import { clinicNow, formatDay, formatTime } from "../lib/clinic-time";
 import type { PatientAssistant } from "./usePatientAssistant";
@@ -123,7 +124,7 @@ export function PatientAssistantPanel({ assistant, prompt }: { assistant: Patien
       </AssistantThread>
 
       <AssistantNotice text={notice.banner} />
-      <Composer initialText={prompt} onSend={send} busy={waiting} />
+      <Composer initialText={prompt} onSend={send} busy={waiting} voiceLanguage={voiceLanguage(conversation.language, !empty)} />
     </View>
   );
 }

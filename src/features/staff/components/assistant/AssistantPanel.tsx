@@ -5,6 +5,7 @@ import { AssistantHeader, AssistantNotice } from "@/shared/assistant/visual/Assi
 import { AssistantBubble, AssistantThread, MessageRow, UserBubble } from "@/shared/assistant/visual/AssistantThread";
 import { AssistantWelcome } from "@/shared/assistant/visual/AssistantWelcome";
 import { Composer } from "@/shared/assistant/visual/Composer";
+import { voiceLanguage } from "@/shared/assistant/voice/voice-model";
 
 import type { AssistantEvent, AssistantSession, Message, PreviewView } from "../../assistant/view-model";
 import type { FrontDeskRole } from "../../nav";
@@ -96,7 +97,7 @@ export function AssistantPanel({ role, session, onClose, onNavigate, autoFocus }
       </AssistantThread>
 
       <AssistantNotice text={notice.banner} />
-      <Composer onSend={send} autoFocus={autoFocus} busy={busy} />
+      <Composer onSend={send} autoFocus={autoFocus} busy={busy} voiceLanguage={voiceLanguage(conversation.language, conversation.messages.length > 0)} />
     </View>
   );
 }
