@@ -11,6 +11,7 @@ import { isResetToken, validateResetPassword } from "../src/features/auth/lib/au
 import {
   BLANK_STAFF_FORM,
   fieldForPath,
+  disableWarning,
   roleChange,
   staffErrorMessage,
   staffStatus,
@@ -97,7 +98,7 @@ describe("staff rules shown in the app (plan 40)", () => {
   });
 
   it("explains every server refusal in plain words", () => {
-    for (const code of ["EMAIL_TAKEN", "PHONE_TAKEN", "SELF_ROLE_CHANGE", "LAST_ADMIN", "ROLE_CHANGE_NOT_ALLOWED", "INVITE_NOT_PENDING", "STAFF_NOT_FOUND", "AUTH_INSUFFICIENT_ROLE"]) {
+    for (const code of ["EMAIL_TAKEN", "PHONE_TAKEN", "SELF_ROLE_CHANGE", "LAST_ADMIN", "ROLE_CHANGE_NOT_ALLOWED", "INVITE_NOT_PENDING", "SELF_DISABLE", "ACCOUNT_DISABLED", "STAFF_NOT_FOUND", "AUTH_INSUFFICIENT_ROLE"]) {
       assert.notEqual(staffErrorMessage(code, "fallback"), "fallback", code);
     }
     assert.equal(staffErrorMessage("SOMETHING_ELSE", "fallback"), "fallback");
@@ -106,6 +107,14 @@ describe("staff rules shown in the app (plan 40)", () => {
   it("labels invitation status", () => {
     assert.deepEqual(staffStatus({ invitePending: true }), { label: "Invite sent", tone: "warning" });
     assert.deepEqual(staffStatus({ invitePending: false }), { label: "Active", tone: "success" });
+    assert.deepEqual(staffStatus({ invitePending: true, disabled: true }), { label: "Disabled", tone: "neutral" });
+  });
+
+  it("says what disabling does, and how many of a doctor's visits need moving (plan 82)", () => {
+    assert.doesNotMatch(disableWarning({ doctorId: null, upcomingVisits: 0 }), /visit/);
+    assert.match(disableWarning({ doctorId: "d", upcomingVisits: 0 }), /no upcoming visits/);
+    assert.match(disableWarning({ doctorId: "d", upcomingVisits: 1 }), /1 upcoming visit stays/);
+    assert.match(disableWarning({ doctorId: "d", upcomingVisits: 3 }), /3 upcoming visits stay/);
   });
 });
 

@@ -13,6 +13,7 @@ function failure(error: unknown) {
   if (error instanceof ApiError) {
     if (error.code === "NETWORK") return "Could not reach the clinic. Check your connection and try again.";
     if (error.code === "INVALID_RESET_TOKEN") return "This link has expired or was already used. Ask for a new one.";
+    if (error.code === "VALIDATION_ERROR") return "Choose a less common password of at least 8 characters.";
     return error.message;
   }
   return "Could not set the password";
