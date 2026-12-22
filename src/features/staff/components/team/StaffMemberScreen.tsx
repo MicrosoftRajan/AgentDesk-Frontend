@@ -10,9 +10,9 @@ import { toRemoteError } from "@/shared/hooks/useRemoteData";
 import { cn } from "@/shared/lib/cn";
 
 import { layoutFor } from "../../../patients/lib/layout";
-import { changeStaffRole, resendStaffInvite, type StaffMember } from "../../api/staff";
+import { changeStaffRole, resendStaffInvite, setStaffDisabled, type StaffMember } from "../../api/staff";
 import { useStaffMemberRecord } from "../../hooks/useStaffTeam";
-import { roleChange, staffErrorMessage, staffStatus } from "../../lib/team";
+import { disableWarning, roleChange, staffErrorMessage, staffStatus } from "../../lib/team";
 import { staffPaths } from "../../paths";
 import { PageHeader } from "../PageHeader";
 import { SectionBody, SectionCard } from "../SectionCard";
@@ -52,12 +52,13 @@ function MemberBody({ member, onChanged }: { member: StaffMember; onChanged: () 
   const toast = useToast();
   const { user } = useAuth();
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState<"role" | "invite" | null>(null);
+  const [confirmingAccess, setConfirmingAccess] = useState(false);
+  const [busy, setBusy] = useState<"role" | "invite" | "access" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const status = staffStatus(member);
   const change = user ? roleChange(member, user) : ({ allowed: false, reason: "" } as const);
 
-  const run = async (kind: "role" | "invite", task: () => Promise<StaffMember>, success: string) => {
+  const run = async (kind: "role" | "invite" | "access", task: () => Promise<StaffMember>, success: string) => {
     if (busy) return;
     setBusy(kind);
     setError(null);
@@ -70,6 +71,7 @@ function MemberBody({ member, onChanged }: { member: StaffMember; onChanged: () 
     } finally {
       setBusy(null);
       setConfirming(false);
+      setConfirmingAccess(false);
     }
   };
 
@@ -94,7 +96,7 @@ function MemberBody({ member, onChanged }: { member: StaffMember; onChanged: () 
         </View>
       </View>
 
-      {member.invitePending ? (
+      {member.invitePending && !member.disabled ? (
         <Card tone="outline" padding="md" className="gap-3">
           <Text variant="label">Waiting for them to set a password</Text>
           <Text variant="body-sm" tone="secondary">
@@ -144,11 +146,55 @@ function MemberBody({ member, onChanged }: { member: StaffMember; onChanged: () 
         ) : null}
       </Card>
 
+      <Card tone="outline" padding="md" className="gap-3">
+        <Text variant="label">Account access</Text>
+        <Text variant="body-sm" tone="secondary">
+          {member.id === user?.id
+            ? "You can't disable your own account. Another admin can."
+            : member.disabled
+              ? "This account is disabled. They can't sign in, and their visits and records are kept."
+              : "Disable the account when someone leaves. Their visits and records are kept."}
+        </Text>
+        {member.id === user?.id ? null : (
+          <View className="flex-row">
+            <Button
+              title={member.disabled ? "Enable account" : "Disable account"}
+              variant="outline"
+              size="sm"
+              disabled={busy !== null}
+              onPress={() => setConfirmingAccess(true)}
+            />
+          </View>
+        )}
+      </Card>
+
       {error ? (
         <Text variant="body-sm" tone="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}
+
+      <Modal
+        visible={confirmingAccess}
+        onClose={() => setConfirmingAccess(false)}
+        dismissible={busy === null}
+        title={member.disabled ? `Enable ${member.fullName}?` : `Disable ${member.fullName}?`}
+        description={member.disabled ? "They'll be able to sign in again with their own password." : disableWarning(member)}
+        actions={
+          <>
+            <Button title="Keep as is" variant="text" size="md" disabled={busy !== null} onPress={() => setConfirmingAccess(false)} />
+            <Button
+              title={member.disabled ? "Enable account" : "Disable account"}
+              size="md"
+              loading={busy === "access"}
+              disabled={busy !== null}
+              onPress={() =>
+                void run("access", () => setStaffDisabled(member.id, !member.disabled), member.disabled ? "Account enabled" : "Account disabled")
+              }
+            />
+          </>
+        }
+      />
 
       {change.allowed ? (
         <Modal

@@ -40,7 +40,9 @@ ENV EXPO_PUBLIC_PATIENT_AI=$EXPO_PUBLIC_PATIENT_AI
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY packages/design-tokens/package.json packages/design-tokens/
-RUN npm ci --omit=dev && npm cache clean --force
+# Plan 81: the app never runs npm, and npm's own bundled packages carry known vulnerabilities.
+RUN npm ci --omit=dev && npm cache clean --force \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY --from=build /app/dist ./dist
 COPY server.js ./
 USER node

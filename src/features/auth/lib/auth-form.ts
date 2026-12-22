@@ -71,7 +71,7 @@ const SERVER_FIELD: Record<string, SignUpField> = {
 const SERVER_MESSAGE: Record<SignUpField, string> = {
   fullName: "The clinic couldn't accept this name",
   email: "Enter a valid email, e.g. name@example.com",
-  password: `Use ${PASSWORD_MIN}–${PASSWORD_MAX} characters, not only spaces`,
+  password: `Choose a less common password of ${PASSWORD_MIN}–${PASSWORD_MAX} characters`,
   confirm: "Passwords do not match",
   agreed: "Agree to Terms & Privacy to continue",
 };
