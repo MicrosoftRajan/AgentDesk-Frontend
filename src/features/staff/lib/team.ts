@@ -124,6 +124,10 @@ export function staffErrorMessage(code: string, fallback: string): string {
       return "The clinic needs at least one admin. Make someone else an admin first.";
     case "ROLE_CHANGE_NOT_ALLOWED":
       return "Only admins and receptionists can switch roles.";
+    case "SELF_DISABLE":
+      return "You can't disable your own account. Ask another admin.";
+    case "ACCOUNT_DISABLED":
+      return "Enable this account before sending an invitation.";
     case "INVITE_NOT_PENDING":
       return "This person has already set a password.";
     case "STAFF_NOT_FOUND":
@@ -135,9 +139,10 @@ export function staffErrorMessage(code: string, fallback: string): string {
   }
 }
 
-export type StaffStatus = { label: string; tone: "warning" | "success" };
+export type StaffStatus = { label: string; tone: "warning" | "success" | "neutral" };
 
-export function staffStatus(member: { invitePending: boolean }): StaffStatus {
+export function staffStatus(member: { invitePending: boolean; disabled?: boolean }): StaffStatus {
+  if (member.disabled) return { label: "Disabled", tone: "neutral" };
   return member.invitePending ? { label: "Invite sent", tone: "warning" } : { label: "Active", tone: "success" };
 }
 
@@ -150,4 +155,13 @@ export function roleChange(
   if (member.role === "admin") return { allowed: true, to: "receptionist" };
   if (member.role === "receptionist") return { allowed: true, to: "admin" };
   return { allowed: false, reason: "Doctor roles can't be switched. Their doctor record stays with the account." };
+}
+
+/** What disabling does, for the confirmation (plan 82). A doctor's visits stay booked, so say how many. */
+export function disableWarning(member: { doctorId: string | null; upcomingVisits?: number }): string {
+  const base = "They'll be signed out everywhere and can't sign in until an admin enables the account again.";
+  if (!member.doctorId) return base;
+  const n = member.upcomingVisits ?? 0;
+  const visits = n === 0 ? "They have no upcoming visits." : n === 1 ? "Their 1 upcoming visit stays booked and needs moving." : `Their ${n} upcoming visits stay booked and need moving.`;
+  return `${base} Patients won't be able to book them. ${visits}`;
 }

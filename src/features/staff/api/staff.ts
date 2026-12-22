@@ -12,9 +12,13 @@ export type StaffMember = {
   phone: string | null;
   role: StaffRole | "patient";
   invitePending: boolean;
+  /** Plan 82: an admin has disabled this account. */
+  disabled: boolean;
   emailVerified: boolean;
   doctorId: string | null;
   createdAt: string;
+  /** Single record only: a doctor's visits from now on, which need moving if the doctor is disabled. */
+  upcomingVisits?: number;
 };
 
 export type StaffPage = { items: StaffMember[]; page: number; pageSize: number; total: number };
@@ -45,4 +49,11 @@ export async function resendStaffInvite(id: string): Promise<StaffMember> {
 export async function changeStaffRole(id: string, role: SwitchableRole): Promise<StaffMember> {
   return (await authedRequest<{ member: StaffMember }>(`/api/v1/staff/${encodeURIComponent(id)}/role`, { method: "PATCH", body: { role } }))
     .member;
+}
+
+/** Plan 82. Disabling signs the person out everywhere at once and keeps them out until enabled again. */
+export async function setStaffDisabled(id: string, disabled: boolean): Promise<StaffMember> {
+  return (
+    await authedRequest<{ member: StaffMember }>(`/api/v1/staff/${encodeURIComponent(id)}/${disabled ? "disable" : "enable"}`, { method: "POST", body: {} })
+  ).member;
 }
