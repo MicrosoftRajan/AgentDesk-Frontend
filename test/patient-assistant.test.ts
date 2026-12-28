@@ -175,14 +175,17 @@ describe("what Confirm opens", () => {
 });
 
 describe("when the live screen shows", () => {
-  it("needs the app switch, the server's patient flag and the model", () => {
+  it("needs the app switch and the server's patient flag, and doesn't depend on the staff assistant", () => {
     const ok = { available: true, patient: true };
     assert.equal(patientAiAvailable({ switchOn: true, status: ok }), true);
     assert.equal(patientAiAvailable({ switchOn: false, status: ok }), false);
     assert.equal(patientAiAvailable({ switchOn: true, status: null }), false);
-    assert.equal(patientAiAvailable({ switchOn: true, status: { available: true, patient: false } }), false);
-    assert.equal(patientAiAvailable({ switchOn: true, status: { available: false, patient: true } }), false);
-    assert.equal(patientAiAvailable({ switchOn: true, status: { available: true } }), false, "an older server without the flag");
+    assert.equal(patientAiAvailable({ switchOn: true, status: { patient: false } }), false);
+    /* The server already leaves the flag off while the patient's own model is down (plan 98). */
+    const staffDown = { available: false, patient: true };
+    assert.equal(patientAiAvailable({ switchOn: true, status: staffDown }), true);
+    const olderServer = { available: true };
+    assert.equal(patientAiAvailable({ switchOn: true, status: olderServer as { patient?: boolean } }), false, "an older server without the flag");
   });
 
   it("the route keeps today's screen and loads the live one only behind the literal switch, never in demo mode", () => {
