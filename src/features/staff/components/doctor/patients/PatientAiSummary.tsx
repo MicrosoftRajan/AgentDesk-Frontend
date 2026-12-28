@@ -17,6 +17,7 @@ import {
   type SummaryItem,
   type SummaryProblem,
 } from "../../../lib/patient-summary";
+import { PatientQuestion } from "./PatientQuestion";
 
 type State =
   | { status: "loading" }
@@ -25,7 +26,7 @@ type State =
 
 /**
  * Plan 39e: the doctor's read-only "Ask AI" summary of one patient they care for.
- * The server checks access, picks the data, calls Cohere and audits the request; this panel only
+ * The server checks access, picks the data, asks the AI and audits the request; this panel only
  * shows the result. It is kept in memory while open and never stored on the device. Each item
  * shows where it came from (a visit date or the medical notes). The AI can't change records.
  * When the server has no AI configured, the panel says the feature is pending — there is no
@@ -47,6 +48,8 @@ export function PatientAiSummary({
   subtitle?: string;
 }) {
   const [state, setState] = useState<State>({ status: "loading" });
+  // Plan 99: stays on once the server has offered questions for this patient.
+  const [questions, setQuestions] = useState(false);
   const latest = useRef(0);
   // Held in a ref so a caller passing a new function each render doesn't trigger new requests.
   const loaderRef = useRef(loadSummary);
@@ -59,6 +62,7 @@ export function PatientAiSummary({
   const [prevPatientId, setPrevPatientId] = useState(patientId);
   if (patientId !== prevPatientId) {
     setPrevPatientId(patientId);
+    setQuestions(false);
     setState({ status: "loading" });
   }
 
@@ -67,7 +71,9 @@ export function PatientAiSummary({
     const ticket = ++latest.current;
     (loaderRef.current ?? requestPatientSummary)(patientId).then(
       (data) => {
-        if (latest.current === ticket) setState({ status: "ready", data });
+        if (latest.current !== ticket) return;
+        setState({ status: "ready", data });
+        setQuestions(data.questions === true);
       },
       (error: unknown) => {
         if (latest.current !== ticket) return;
@@ -118,6 +124,12 @@ export function PatientAiSummary({
       ) : (
         <Ready data={state.data} onRegenerate={load} />
       )}
+      {/* Outside Ready, so Regenerate keeps the questions. */}
+      {questions ? (
+        <View className="px-5 pb-5">
+          <PatientQuestion key={patientId} patientId={patientId} renderItem={(item, key) => <Item key={key} item={item} />} />
+        </View>
+      ) : null}
     </Card>
   );
 }
