@@ -28,7 +28,7 @@ export function buildSamplePatientSummary(visits: readonly Pick<SampleVisit, "da
 
   const missing: SummaryItem[] = [
     record("Sample data has no medical notes."),
-    record("Prescriptions and lab or imaging reports aren't recorded in AgentDesk yet."),
+    record("This sample doesn't include prescriptions or uploaded reports."),
     ...past
       .filter((v) => v.status === "no_show")
       .map((v) => ({ text: "A no-show is recorded with no follow-up outcome noted.", sources: [cite(v)], origin: "ai" as const })),

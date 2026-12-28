@@ -1,5 +1,5 @@
 /* Plan 39e: the doctor's "Ask AI" patient summary — shapes and pure helpers.
-The summary comes only from the server (Cohere, grounded in this doctor's record of the patient).
+The summary comes only from the server, grounded in this doctor's record of the patient.
 It is held in component memory while the panel is open and never stored on the device. There is
 no sample or fallback summary anywhere in the app. */
 import type { AppointmentStatus } from "../api/types";
@@ -31,7 +31,22 @@ export type PatientSummary = {
   model: string;
 };
 
-export type PatientSummaryResponse = { summary: PatientSummary; notice: string };
+/* questions (plan 99): the server can answer questions about this patient. Missing or false: no question box. */
+export type PatientSummaryResponse = { summary: PatientSummary; notice: string; questions?: boolean };
+
+/* Plan 99: an answer is lines of the record, as written. */
+export type PatientAnswer = { kind: "found" | "not_found" | "refused"; message: string; items: SummaryItem[] };
+export const QUESTION_MAX = 300;
+/* The newest three earlier questions, oldest first. */
+export const previousQuestions = (asked: readonly string[]): string[] => asked.slice(-3);
+
+export function questionProblemText(error: { status?: number; code?: string }): string {
+  if (error.status === 429) return "Too many questions. Try again in a few minutes.";
+  if (error.code === "PATIENT_NOT_FOUND") return "You can only ask about patients you care for.";
+  if (error.status === 503) return "Questions aren't available right now.";
+  if (error.status === 400) return "This question can't be read. Write it in a different way.";
+  return "The question couldn't be answered. Nothing was changed. Try again.";
+}
 
 /* What the panel shows when the request didn't produce a summary. */
 export type SummaryProblem = "unavailable" | "rate_limited" | "not_found" | "failed";

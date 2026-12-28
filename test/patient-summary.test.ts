@@ -9,6 +9,8 @@ import {
   citationLabel,
   coverageLine,
   generatedAtLabel,
+  previousQuestions,
+  questionProblemText,
   SUMMARY_PROBLEM_TEXT,
   SUMMARY_SECTION_ORDER,
   SUMMARY_SECTION_TITLES,
@@ -31,7 +33,7 @@ describe("API call (39e)", () => {
   it("POSTs to the patient's ai-summary route with no body", () => {
     const src = read(API);
     assert.match(src, /\/api\/v1\/patients\/\$\{encodeURIComponent\(id\)\}\/ai-summary`, \{ method: "POST" \}\)/);
-    assert.ok(!/body:/.test(src), "no request body: the patient comes only from the path");
+    assert.ok(!/body:/.test(src.slice(0, src.indexOf("ai-summary`") + 60)), "no request body: the patient comes only from the path");
   });
 });
 
@@ -77,6 +79,34 @@ describe("panel states (39e)", () => {
     for (const text of ["{notice}", "citationLabel", "coverageLine", "generatedAtLabel", 'title="Regenerate"', 'title="Try again"', "It doesn&apos;t diagnose or prescribe" /* plan 77: shows as "doesn't" */]) {
       assert.ok(src.includes(text), text);
     }
+  });
+});
+
+describe("questions (plan 99)", () => {
+  const BOX = "src/features/staff/components/doctor/patients/PatientQuestion.tsx";
+  it("the box appears only when the server offers questions, and another patient starts without it", () => {
+    const panel = read(PANEL);
+    assert.match(panel, /setQuestions\(data\.questions === true\)/);
+    assert.match(panel, /setPrevPatientId\(patientId\);\s*setQuestions\(false\);/);
+    assert.match(panel, /\{questions \? \([\s\S]*<PatientQuestion key=\{patientId\} patientId=\{patientId\}/);
+  });
+  it("sends the question and at most three earlier questions, never an answer or a patient in the body", () => {
+    assert.deepEqual(previousQuestions(["a", "b", "c", "d"]), ["b", "c", "d"]);
+    const src = read(API);
+    assert.match(src, /\/ai-question`, \{ method: "POST", body: \{ question, \.\.\.\(previous\.length > 0 \? \{ previous \} : \{\}\) \} \}\)/);
+  });
+  it("keeps questions in memory only, says the lines come from AI, and logs nothing", () => {
+    const src = read(BOX);
+    assert.ok(!/AsyncStorage|SecureStore|localStorage|sessionStorage|console\.|router/.test(src));
+    assert.match(src, /Lines found by AI\. Check them against the record\./);
+    assert.match(src, /accessibilityState=\{\{ busy: true \}\}/);
+  });
+  it("has a plain message for every failure", () => {
+    assert.match(questionProblemText({ status: 429 }), /Too many/);
+    assert.match(questionProblemText({ status: 404, code: "PATIENT_NOT_FOUND" }), /you care for/);
+    assert.match(questionProblemText({ status: 503 }), /aren't available/);
+    assert.match(questionProblemText({ status: 400 }), /different way/);
+    for (const e of [{ status: 502, code: "AI_QUESTION_FAILED" }, { status: 0, code: "NETWORK" }, {}]) assert.match(questionProblemText(e), /Nothing was changed/);
   });
 });
 
@@ -169,7 +199,7 @@ describe("sample summary builder (39e follow-up, demo mode only)", async () => {
     assert.deepEqual(s.prescriptions, []);
     assert.deepEqual(
       s.missingOrConflicting.map((i) => i.text),
-      ["Sample data has no medical notes.", "Prescriptions and lab or imaging reports aren't recorded in AgentDesk yet.", "A no-show is recorded with no follow-up outcome noted."],
+      ["Sample data has no medical notes.", "This sample doesn't include prescriptions or uploaded reports.", "A no-show is recorded with no follow-up outcome noted."],
     );
     assert.deepEqual(r.summary.coverage, { visits: 3, from: "2026-12-02", to: "2026-12-08", notesIncluded: false });
   });
