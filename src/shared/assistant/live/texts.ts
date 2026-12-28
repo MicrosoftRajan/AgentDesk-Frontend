@@ -85,10 +85,10 @@ export type LiveTextKey = keyof typeof LIVE_TEXT;
 
 export const liveText = (lang: Language, key: LiveTextKey) => LIVE_TEXT[key][lang];
 
-/** The info line under the patient assistant's header (plan 70g). */
+/** The info line under the patient assistant's header (plan 70g; where the words go: plan 98). */
 export const PATIENT_NOTICE = {
   badge: null,
-  banner: "The assistant only prepares a change. Nothing changes until you tap Confirm and the clinic's booking system saves it.",
+  banner: "The assistant only prepares a change. Nothing changes until you tap Confirm and the clinic's booking system saves it. Your messages are read by an outside AI service, so please leave out health details.",
 } as const;
 
 /** The info line under the header. Not translated, like the rest of the staff app's chrome. */
