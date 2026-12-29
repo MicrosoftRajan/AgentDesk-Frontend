@@ -2,7 +2,7 @@
 
 AGENTS.md allows clearly labelled sample AI preview replies in demo mode, kept in memory and never
 sent to the server. So this is NOT AI: it is built on the device from the sample visits alone, and
-says so. Sample data never goes to the server or Cohere. Loaded only behind the literal demo check
+says so. Sample data never goes to the server or an AI model. Loaded only behind the literal demo check
 (SamplePatientScreen), so production bundles never contain it. */
 import { STATUS_LABELS } from "../lib/dashboard.ts";
 import type { PatientSummaryResponse, SummaryCitation, SummaryItem } from "../lib/patient-summary.ts";

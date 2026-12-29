@@ -20,7 +20,7 @@ Install dependencies in this folder (`npm install`). The frontend has its own `p
 cp .env.example .env
 ```
 
-Never commit `.env`. Anything named `EXPO_PUBLIC_*` is built into the app bundle, so never put the database password, the JWT secret, the Resend key, the Cohere key, or the Supabase service-role key here.
+Never commit `.env`. Anything named `EXPO_PUBLIC_*` is built into the app bundle, so never put the database password, the JWT secret, the Resend key, or the Supabase service-role key here.
 
 | Variable | Purpose |
 |---|---|
@@ -87,7 +87,7 @@ The two AI assistants are off in the Docker web build unless you turn them on (p
 WEB_AI_ASSISTANT=1 WEB_PATIENT_AI=1 docker compose up -d --build
 ```
 
-`WEB_AI_ASSISTANT` turns on the staff Ask AI assistant and `WEB_PATIENT_AI` the patient assistant. Each can be set alone. The server still decides through `GET /ai/status`: the patient assistant also needs `AI_PATIENT_ASSISTANT=1` in `backend/.env`, and both need `COHERE_API_KEY` there.
+`WEB_AI_ASSISTANT` turns on the staff Ask AI assistant and `WEB_PATIENT_AI` the patient assistant. Each can be set alone. The server still decides through `GET /ai/status`: the patient assistant also needs `AI_PATIENT_ASSISTANT=1` in `backend/.env`, and both need a local model (`LOCAL_LLM_URL`), which the server accepts only in development. To try them, run `npm run dev:local-ai` in `backend/`.
 
 The app scheme is `agentdesk`, set in `app.json`. Email links from the API open `agentdesk://...` when `FRONTEND_URL` is unset on the server.
 
@@ -126,7 +126,7 @@ In demo mode, clearly labelled sample doctors, free times, and visits appear, an
 
 - Admin **Approvals**
 - Receptionist **Requests**
-- The staff **Ask AI** panel. It is a scripted engine in `src/features/staff/assistant/`, not Cohere.
+- The staff **Ask AI** panel. It is a scripted engine in `src/features/staff/assistant/`, not a real model.
 - Doctor **Notifications**
 
 Sample data lives in memory only. It is never sent to the server and never stored on the device. Approving a sample request changes only sample visits, never a real appointment.

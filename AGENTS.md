@@ -2,7 +2,7 @@ This is an Expo/React Native mobile application. Prioritize mobile-first pattern
 
 ## Project rules
 
-The project policy is the root [`../AGENTS.md`](../AGENTS.md). It covers how to work (one plan at a time in `prompts/`), booking, Cohere, privacy, the "Never" list, and asking before adding a library. Follow it. This file adds only frontend-specific guidance. If anything here conflicts with the root `AGENTS.md`, the root file wins: stop and ask.
+The project policy is the root [`../AGENTS.md`](../AGENTS.md). It covers how to work (one plan at a time in `prompts/`), booking, AI, privacy, the "Never" list, and asking before adding a library. Follow it. This file adds only frontend-specific guidance. If anything here conflicts with the root `AGENTS.md`, the root file wins: stop and ask.
 
 ## Frontend UI/UX v1.0 is frozen
 
