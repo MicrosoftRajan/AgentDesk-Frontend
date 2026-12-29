@@ -10,7 +10,7 @@ import type {
 } from "@/features/patients/api/types";
 
 /* Appointments and doctors API for patients (plan 29). Free times always come from the server;
-the app never computes slots. Patient changes go straight here (no Cohere, no approval card). */
+the app never computes slots. Patient changes go straight here (no AI, no approval card). */
 
 export type { AppointmentStatus, AppointmentView, DoctorView };
 
